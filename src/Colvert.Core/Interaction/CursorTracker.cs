@@ -13,6 +13,7 @@ public enum CursorEvent { None, Petting, Rush, ClickSpam }
 public sealed class CursorTracker
 {
     public const double PetSpeedMax = 300;      // px/s à 100 %
+    public const double PetSpeedMin = 25;       // un curseur immobile ne caresse pas
     public const double PetHoldSeconds = 1.5;
     public const double RushSpeed = 2500;
     public const double RushRadius = 150;
@@ -23,7 +24,8 @@ public sealed class CursorTracker
 
     private readonly LinkedList<(double x, double y, double t)> _samples = new();
     private readonly List<double> _clicks = new();
-    private double _hoverStart = -1;
+    private double _hoverTime;
+    private double _lastT = double.NaN;
     private double _lastRush = double.NegativeInfinity;
 
     public bool IsNear { get; private set; }
@@ -33,6 +35,9 @@ public sealed class CursorTracker
     {
         _samples.AddLast((x, y, t));
         while (_samples.First is { } first && first.Value.t < t - 0.5) _samples.RemoveFirst();
+
+        double frame = double.IsNaN(_lastT) ? 0 : Math.Clamp(t - _lastT, 0, 0.1);
+        _lastT = t;
 
         var from = _samples.First!.Value;
         foreach (var s in _samples)
@@ -45,18 +50,19 @@ public sealed class CursorTracker
         double dist = Math.Sqrt(dx * dx + dy * dy);
         IsNear = dist < NearRadius * scale;
 
+        // Caresse = la souris bouge doucement sur lui (immobile : le temps est suspendu ; trop vite : on recommence).
         if (pet.Contains(x, y) && speed < PetSpeedMax * scale)
         {
-            if (_hoverStart < 0) _hoverStart = t;
-            if (t - _hoverStart >= PetHoldSeconds - 1e-9)
+            if (speed >= PetSpeedMin * scale) _hoverTime += frame;
+            if (_hoverTime >= PetHoldSeconds - 1e-9)
             {
-                _hoverStart = t;
+                _hoverTime = 0;
                 return CursorEvent.Petting;
             }
         }
         else
         {
-            _hoverStart = -1;
+            _hoverTime = 0;
         }
 
         bool approaching = Velocity.vx * dx + Velocity.vy * dy > 0;
@@ -81,5 +87,5 @@ public sealed class CursorTracker
     }
 
     /// <summary>Oublie la caresse en cours (par exemple quand Colvert est attrapé).</summary>
-    public void ResetHover() => _hoverStart = -1;
+    public void ResetHover() => _hoverTime = 0;
 }

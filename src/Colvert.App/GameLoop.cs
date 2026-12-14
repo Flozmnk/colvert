@@ -239,7 +239,7 @@ public sealed partial class GameLoop
         double size = scale * _save.SizeFactor;
         var petRect = new RectD(_body.X - 45 * size, _body.Y - 110 * size, _body.X + 45 * size, _body.Y);
         var ev = _cursor.Update(cx, cy, t, petRect, scale);
-        if (!_body.Held && !_pet.IsDragging && !_glued) HandleCursorEvent(ev, scale);
+        if (!_body.Held && !_pet.IsDragging) HandleCursorEvent(ev, scale);
 
         var mood = CurrentMood();
         var (x1, x2) = SupportBounds();
@@ -326,7 +326,7 @@ public sealed partial class GameLoop
                 }
                 MarkCared();
                 break;
-            case CursorEvent.Rush when !_asleep && !_punishing:
+            case CursorEvent.Rush when !_asleep && !_punishing && !_glued:
                 _brain.Trigger(PetState.Surprised, 0.8);
                 if (_body.Grounded)
                 {
@@ -393,6 +393,11 @@ public sealed partial class GameLoop
         if (_punishing || IsSulking)
         {
             _speech.Say(_punishing ? "corner" : "sulk");
+            return;
+        }
+        if (_glued)
+        {
+            _speech.Say("pester3");
             return;
         }
         if (_asleep)

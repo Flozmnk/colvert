@@ -31,23 +31,23 @@ public sealed partial class GameLoop
     public void TestGift()
     {
         if (_hidden || _gift is not null) return;
-        _save = _save with { LastGiftUtc = DateTime.MinValue };
-        var level = _friendship.Level;
-        if (level < 4) _friendship.SetPoints(Core.Bond.Friendship.Thresholds[3]);
-        for (int i = 0; i < 500 && _gift is null; i++) TryGift(DateTime.UtcNow);
+        RemoveFood();
+        RemoveBall();
+        Unglue(drop: true);
+        TryGift(DateTime.UtcNow, force: true);
     }
 
     public void TestLetter()
     {
         if (_hidden) return;
-        _save = _save with { LastLetterUtc = DateTime.MinValue };
-        if (_friendship.Level < 6) _friendship.SetPoints(Core.Bond.Friendship.Thresholds[5]);
-        for (int i = 0; i < 2000 && _letter is null; i++) TryLetter(DateTime.UtcNow);
+        TryLetter(DateTime.UtcNow, force: true);
     }
 
     public void TestDance()
     {
-        if (_hidden || !_body.Grounded) return;
+        if (_hidden) return;
+        _asleep = false;
+        _awakeUntilUtc = DateTime.UtcNow.AddMinutes(30);
         _brain.Trigger(PetState.Dancing, 15);
         _speech.Say("music");
     }
@@ -61,7 +61,11 @@ public sealed partial class GameLoop
 
     public void TestSleep()
     {
-        if (_asleep) WakeUp();
+        if (_asleep)
+        {
+            WakeUp();
+            _awakeUntilUtc = DateTime.UtcNow.AddMinutes(30);   // pour tester la nuit sans qu'il se rendorme
+        }
         else
         {
             _asleep = true;

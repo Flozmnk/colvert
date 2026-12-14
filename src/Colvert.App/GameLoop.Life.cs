@@ -27,7 +27,7 @@ public sealed partial class GameLoop
 
     // ---------------------------------------------------------------- sommeil
 
-    private bool CanFallAsleep => !_punishing && !_glued && !_body.Held && _food is null && _ball is null;
+    private bool CanFallAsleep => _introDone && !_punishing && !_glued && !_body.Held && _food is null && _ball is null;
 
     private void UpdateSleep()
     {
@@ -133,10 +133,10 @@ public sealed partial class GameLoop
 
     // ---------------------------------------------------------------- cadeaux et lettres
 
-    private void TryGift(DateTime now)
+    private void TryGift(DateTime now, bool force = false)
     {
-        if (_gift is not null || _food is not null || _ball is not null || !_body.Grounded || _glued) return;
-        if (!Gifts.ShouldGiveGift(_save.LastGiftUtc, now, _friendship.Level, _rng.NextDouble())) return;
+        if (_gift is not null || _food is not null || _ball is not null || _glued) return;
+        if (!force && (!_body.Grounded || !Gifts.ShouldGiveGift(_save.LastGiftUtc, now, _friendship.Level, _rng.NextDouble()))) return;
 
         double scale = ScaleAt(_body.X, _body.Y);
         _save = _save with { LastGiftUtc = now };
@@ -168,10 +168,10 @@ public sealed partial class GameLoop
         _speech.SayLines(new[] { $"{item.Name} !", item.Note });
     }
 
-    private void TryLetter(DateTime now)
+    private void TryLetter(DateTime now, bool force = false)
     {
-        if (_letter is { IsLoaded: true } || _speech.Busy) return;
-        if (!Gifts.ShouldWriteLetter(_save.LastLetterUtc, now, _friendship.Level, _rng.NextDouble())) return;
+        if (_letter is { IsLoaded: true }) return;
+        if (!force && (_speech.Busy || !Gifts.ShouldWriteLetter(_save.LastLetterUtc, now, _friendship.Level, _rng.NextDouble()))) return;
         var letters = _speech.Picker.Bank.Letters;
         if (letters.Count == 0) return;
 

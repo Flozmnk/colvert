@@ -27,12 +27,40 @@ public partial class App : Application
             return;
         }
 
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex) ErrorLog.Write(ex);
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            ErrorLog.Write(args.Exception);
+            args.SetObserved();
+        };
+
+        try
+        {
+            Launch();
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex);
+            MessageBox.Show(
+                "Colvert n'a pas réussi à se réveiller…\n\nLe détail est dans %APPDATA%\\Colvert\\erreurs.log : envoie-le à Claude.",
+                "Colvert", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Shutdown();
+            return;
+        }
+
+        // Après le démarrage : une erreur pendant la vie de Colvert est notée sans fermer l'appli.
         DispatcherUnhandledException += (_, args) =>
         {
             ErrorLog.Write(args.Exception);
             args.Handled = true;
         };
+    }
 
+    private void Launch()
+    {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Colvert");
         var store = new SaveStore(dir);
         var now = DateTime.UtcNow;

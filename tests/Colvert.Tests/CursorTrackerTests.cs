@@ -5,17 +5,27 @@ namespace Colvert.Tests;
 public class CursorTrackerTests
 {
     [Fact]
-    public void Slow_hover_for_1_5s_fires_Petting_then_every_1_5s()
+    public void Slow_stroke_for_1_5s_fires_Petting_then_again()
     {
         var tr = new CursorTracker();
         var pet = new RectD(0, 0, 100, 100);
         int pets = 0;
-        for (int i = 0; i <= 96; i++)
+        for (int i = 0; i <= 150; i++)
         {
             double t = i / 30.0;
-            if (tr.Update(40 + 10 * t, 50, t, pet, 1) == CursorEvent.Petting) pets++;
+            // va-et-vient doux de ±20 px (≈ 80 px/s au plus)
+            if (tr.Update(50 + 20 * Math.Sin(4 * t), 50, t, pet, 1) == CursorEvent.Petting) pets++;
         }
-        Assert.Equal(2, pets);
+        Assert.InRange(pets, 2, 3);
+    }
+
+    [Fact]
+    public void Resting_cursor_does_not_pet()
+    {
+        var tr = new CursorTracker();
+        var pet = new RectD(0, 0, 100, 100);
+        for (int i = 0; i <= 300; i++)
+            Assert.NotEqual(CursorEvent.Petting, tr.Update(50, 50, i / 30.0, pet, 1));
     }
 
     [Fact]
