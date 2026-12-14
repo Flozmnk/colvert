@@ -217,7 +217,7 @@ public sealed class BubbleWindow : Window
             left = Math.Clamp(left, a.Left + 4, Math.Max(a.Left + 4, a.Right - w - 4));
             top = Math.Clamp(top, a.Top + 4, Math.Max(a.Top + 4, a.Bottom - h - 4));
         }
-        Native.SetWindowPos(Handle, Native.HWND_TOPMOST, (int)Math.Round(left), (int)Math.Round(top), 0, 0,
-            Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+        Native.SetWindowPos(Handle, IntPtr.Zero, (int)Math.Round(left), (int)Math.Round(top), 0, 0,
+            Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER | Native.SWP_NOZORDER);
     }
 }

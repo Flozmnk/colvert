@@ -9,6 +9,8 @@ public enum PetState
     Cornered, Glued, Waving, Jumping,
     // Étape 3
     Grumpy, Dancing,
+    // Jeux
+    Tickled, Ouch, Climbing, Hiding,
 }
 
 /// <param name="TargetX">X d'un aliment ou de la balle à rejoindre, sinon null.</param>
@@ -57,6 +59,12 @@ public sealed class BehaviorBrain
         if (State != state) Enter(state, seconds);
     }
 
+    /// <summary>Le fait regarder d'un côté (-1 gauche, +1 droite).</summary>
+    public void Face(int dir)
+    {
+        if (dir != 0) _facing = Math.Sign(dir);
+    }
+
     public void ClearTrigger()
     {
         _forced = null;
@@ -83,7 +91,7 @@ public sealed class BehaviorBrain
 
         if (!i.Grounded)
         {
-            if (_forced is PetState.Surprised or PetState.Jumping or PetState.Glued) return Set(_forced.Value, 0);
+            if (_forced is PetState.Surprised or PetState.Jumping or PetState.Glued or PetState.Climbing or PetState.Hiding) return Set(_forced.Value, 0);
             return Set(PetState.Falling, 0);
         }
 

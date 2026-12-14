@@ -234,6 +234,63 @@ Ses proches (tous inventés) :
 - Hein ?! Quoi ?! C'est l'heure du petit-déj ?
 - Grmbl… {surnom}… il fait nuit… les canards dorment, la nuit…
 
+**Tu le chatouilles**
+- Héhéhé ! Arrête ! Non, continue ! Non, arrête !
+- Pas sous l'aile ! C'est là que je suis le plus chatouilleux ! Héhéhé !
+- Je vais faire pipi dans mes plumes, {surnom} !
+
+**Tu lui rapportes la balle (va chercher)**
+- Encore ! Lance-la encore !
+- Je te la rapporte. Pas parce que tu me l'as demandé. Parce que j'en avais envie.
+- Héhéhé, j'ai gagné. Contre qui, je sais pas. Mais j'ai gagné.
+- Hop, voilà. Tu peux la relancer. Pas trop loin, hein.
+
+**Il en a assez de la balle**
+- Pfiou… je suis vidé. On rejoue plus tard, d'accord ?
+- Stop, stop… mes pattes ont démissionné.
+- J'ai couru au moins… trois mètres. C'est un record. Pause.
+
+**Tu tiens la nourriture trop haut**
+- Hé ! C'est trop haut ! Je suis un canard, pas une girafe !
+- Descends-la un peu… s'il te plaît… mon ventre te le demande aussi.
+- Tu me fais travailler pour manger ? C'est de la triche, {surnom}.
+
+**Il attrape la nourriture au vol**
+- Hop ! Attrapé ! T'as vu ce saut ? Héhéhé.
+- Je savais que je pouvais voler. Un petit peu. Le temps d'un cookie.
+
+**Aïe (il tombe de haut)**
+- Aïe… ça va, ça va… le sol a juste été un peu brusque.
+- Ouille… je vois des petits canards qui tournent…
+- Ouch ! Rien de cassé. Sauf ma dignité.
+
+**Cache-cache : il va se cacher**
+- Cache-cache ? D'accord ! Compte jusqu'à dix… et ne regarde pas !
+- Je me cache. Tu me trouveras jamais. Jamais jamais. Héhéhé.
+
+**Cache-cache : un indice**
+- Coin… coin… (ça, c'est un indice, {surnom}.)
+- Je suis pas très loin… peut-être sur un bord… je dis ça, je dis rien.
+- Tu chauffes ! … Non, en fait, tu refroidis.
+
+**Cache-cache : tu l'as trouvé**
+- Oh non ! Trouvé ! Comment t'as fait ?! Héhéhé.
+- Bien joué ! J'étais pourtant parfaitement camouflé. En vert. Sur ton bureau.
+- Trouvé… Bon, à moi de compter la prochaine fois. Non, je rigole, c'est fatigant.
+
+**Cache-cache : tu ne l'as pas trouvé**
+- Coucou ! J'en avais marre d'attendre, alors je sors. J'ai gagné, héhéhé !
+- Tu m'as pas trouvé ! Je suis le roi du cache-cache. Le roi canard.
+
+**Il regarde la vue (en haut d'une fenêtre)**
+- Quelle vue… on voit tout ton bureau d'ici.
+- D'ici, tes icônes ressemblent à des petites maisons. C'est joli.
+- Je pourrais rester là des heures. D'ailleurs, je crois que je vais rester là des heures.
+
+**Il passe devant ta fenêtre (curieux)**
+- Tiens, qu'est-ce que tu fais, {surnom} ? Je peux regarder ?
+- Coucou ! J'étais derrière. Maintenant je suis devant. Magique.
+
 ---
 
 ## 6. Puni et réconciliation

@@ -14,6 +14,7 @@ public static class ProceduralAnimator
     public const double WalkBob = 4, WalkBobHz = 4, WalkTilt = 4;
     public const double Breath = 0.02, BreathHz = 0.3;
     public const double Squash = 0.2, SquashTime = 0.15;
+    public const double OuchSquash = 0.38;
 
     public static AnimTransform Compute(PetState s, double t, double stateTime, double sinceLanding)
     {
@@ -83,6 +84,25 @@ public static class ProceduralAnimator
                 rot = 3 * Math.Sin(2 * Math.PI * 1.0 * t);
                 Breathe(Breath, BreathHz, t, ref sx, ref sy);
                 break;
+            case PetState.Ouch:
+            {
+                // Écrasé au sol, puis il se relève doucement en vacillant un peu.
+                double flat = stateTime < 0.25 ? 1 : Math.Max(0, 1 - (stateTime - 0.25) / 0.9);
+                flat = flat * flat * (3 - 2 * flat);
+                sx = 1 + OuchSquash * 0.8 * flat;
+                sy = 1 - OuchSquash * flat;
+                double wobble = Math.Max(0, 1 - stateTime / 2.2);
+                rot = 4 * wobble * Math.Sin(2 * Math.PI * 1.3 * t);
+                break;
+            }
+            case PetState.Climbing:
+                offsetY = -3 * Math.Abs(Math.Sin(2 * Math.PI * 1.5 * t));
+                rot = 5 * Math.Sin(2 * Math.PI * 1.5 * t);
+                break;
+            case PetState.Tickled:
+                offsetY = -4 * Math.Abs(Math.Sin(2 * Math.PI * 3 * t));
+                rot = 6 * Math.Sin(2 * Math.PI * 2.5 * t);
+                break;
             case PetState.Surprised:
                 double pop = stateTime < 0.2 ? 1 - stateTime / 0.2 : 0;
                 sx = 1 - 0.08 * pop;
@@ -93,7 +113,7 @@ public static class ProceduralAnimator
                 break;
         }
 
-        if (sinceLanding >= 0 && sinceLanding < SquashTime && s != PetState.Held)
+        if (sinceLanding >= 0 && sinceLanding < SquashTime && s is not (PetState.Held or PetState.Ouch))
         {
             double k = 1 - sinceLanding / SquashTime;
             sx *= 1 + Squash * k;

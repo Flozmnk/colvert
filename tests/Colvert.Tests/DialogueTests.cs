@@ -13,6 +13,8 @@ public class DialogueTests
         "fed_apple", "fed_cookie", "fed_cake", "fed_any", "ball", "click", "click_spam", "grabbed", "woken",
         "corner", "sulk", "reconcile", "morning", "noon", "afternoon", "evening", "night", "return",
         "return_long", "music", "typing", "winter", "newyear", "birthday_user", "birthday_pet", "gift", "level_up",
+        "tickle", "ball_again", "ball_tired", "food_tease", "food_catch", "ouch", "hide_start", "hide_hint",
+        "hide_found", "hide_timeout", "view", "curious",
     };
 
     [Fact]

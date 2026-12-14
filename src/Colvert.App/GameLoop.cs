@@ -14,6 +14,7 @@ using Colvert.Core.Emotion;
 using Colvert.Core.Geometry;
 using Colvert.Core.Interaction;
 using Colvert.Core.Physics;
+using Colvert.Core.Play;
 using Colvert.Core.Save;
 using Colvert.Core.Vitals;
 using Colvert.Core.World;
@@ -164,6 +165,7 @@ public sealed partial class GameLoop
     {
         _world = _sensor.Capture();
         _platforms = PlatformBuilder.Build(_world);
+        ApplyZ();
     }
 
     private MonitorInfo? Primary => _world.Monitors.Count > 0 ? _world.Monitors[0] : null;
@@ -241,15 +243,18 @@ public sealed partial class GameLoop
         double size = scale * _save.SizeFactor;
         var petRect = new RectD(_body.X - 45 * size, _body.Y - 110 * size, _body.X + 45 * size, _body.Y);
         var ev = _cursor.Update(cx, cy, t, petRect, scale);
-        if (!_body.Held && !_pet.IsDragging) HandleCursorEvent(ev, scale);
+        if (!_body.Held && !_pet.IsDragging && _hidePhase == HidePhase.None && !CursorBlockedByWindow(cx, cy))
+            HandleCursorEvent(ev, scale);
 
         var mood = CurrentMood();
         var (x1, x2) = SupportBounds();
         double? target = null;
         bool targetIsBall = false, targetIsPester = false;
-        if (_food is { Landed: true }) target = _food.Body.X;
-        else if (_ball is not null) { target = _ball.Body.X; targetIsBall = true; }
+        if (_food is { InHand: true } && !_asleep) target = _food.Body.X;
+        else if (_food is { Landed: true }) target = _food.Body.X;
+        else if (BallTarget(cx) is { } bx) { target = bx; targetIsBall = true; }
         else if (_pesterTargetX is { } px) { target = px; targetIsPester = true; }
+        else if (ClimbTarget() is { } climbX) target = climbX;
 
         bool onWindowTop = _body.StandingOn is > 0;
         var input = new BrainInput(mood, _body.Grounded || _glued, _body.Held, target, targetIsBall,
@@ -261,21 +266,29 @@ public sealed partial class GameLoop
         {
             UpdateGlue(dt, cx, cy, scale);
         }
+        else if (UpdateHide() || UpdateClimbUp(dt))
+        {
+            // c'est le jeu (cache-cache, escalade) qui le place
+        }
         else
         {
             if (_body.Grounded && !_body.Held) _body.Vx = output.DesiredVx;
             LaunchPendingJump();
-            var physics = _brain.State == PetState.Jumping ? _jumpPhysics : _petPhysics;
+            var before = _brain.State;
+            var physics = before == PetState.Jumping ? _jumpPhysics : _petPhysics;
             var step = PhysicsEngine.Step(_body, PlatformsWithCorner(scale), _world.Monitors, physics, dt);
             if (step.Landed)
             {
                 _sinceLanding = 0;
                 if (_brain.Forced == PetState.Jumping) _brain.ClearTrigger();
+                // Une grosse chute fait « aïe » (les petits sauts, non).
+                if (before is PetState.Falling or PetState.Surprised && Landing.IsHard(step.ImpactSpeed, scale)) HardLanding();
             }
+            UpdateClimbApproach(scale);
         }
 
         UpdateFood(dt);
-        UpdateBall(dt, scale);
+        UpdateBall(dt, scale, cx);
         UpdateGift(dt);
         UpdatePesterArrival(scale);
 
@@ -300,7 +313,7 @@ public sealed partial class GameLoop
         // Animation image par image des planches de Flo quand il y en a une pour ce moment ;
         // ses effets (notes, Zz, larmes…) sont dessinés dedans, donc pas d'emote ajoutée par le code.
         ClipFrame? clipFrame = null;
-        if (ClipChooser.Choose(state, pose, mood, t, _cursor.IsNear, _friendship.Level) is { } plan && _skin.Clip(plan.Name, plan.Direction) is { } clip)
+        if (ClipChooser.Choose(state, pose, mood, t, _cursor.IsNear, _friendship.Level, _brain.StateTime) is { } plan && _skin.Clip(plan.Name, plan.Direction) is { } clip)
         {
             if (plan.Key != _clipKey)
             {
@@ -346,7 +359,10 @@ public sealed partial class GameLoop
     {
         switch (ev)
         {
-            case CursorEvent.Petting when !_punishing:
+            case CursorEvent.Tickle when !_punishing && !_asleep && _body.Grounded:
+                Tickle();
+                break;
+            case CursorEvent.Petting when !_punishing && _brain.Forced is not PetState.Tickled:
                 _brain.Trigger(PetState.Petted, 1.5);
                 NeedsEngine.Pet(_needs);
                 Bond(BondEvent.Pet);
@@ -379,6 +395,9 @@ public sealed partial class GameLoop
         _body.Drop();
         _cursor.ResetHover();
         Unglue(drop: false);
+        EndClimb(fall: false);
+        if (!TryFindHiding(reappear: false)) EndHide(quiet: true);
+        DropCarriedBall();
 
         if (_punishing) EndCorner(early: true);
         if (_asleep)
@@ -412,6 +431,7 @@ public sealed partial class GameLoop
     private void OnClicked()
     {
         double t = _clock.Elapsed.TotalSeconds;
+        if (TryFindHiding()) return;
         NeedsEngine.Click(_needs);
         Bond(BondEvent.Click);
         if (_cursor.RegisterClick(t) == CursorEvent.ClickSpam)
@@ -466,9 +486,9 @@ public sealed partial class GameLoop
         bool hide = VisibilityPolicy.ShouldHide(_save.DoNotDisturb, SystemState.QueryNotificationState(),
             SystemState.ForegroundCoversItsMonitor(OwnWindows));
         SetHidden(hide);
-        if (!_hidden) _pet.EnsureTopmost();
 
         CharacterTick(idle, active);
+        PlayTick(_hidden || _punishing || IsSulking || _asleep || !_introDone || _glued, _attention.Level);
         LifeTick(idle, active);
     }
 
@@ -481,6 +501,8 @@ public sealed partial class GameLoop
             _body.Held = false;
             _speech.Stop();
             Unglue(drop: false);
+            EndHide(quiet: true);
+            EndClimb(fall: true);
             ClearPester();
             _pet.Hide();
             _gift?.Hide();
@@ -545,94 +567,7 @@ public sealed partial class GameLoop
         }
     }
 
-    // ---------------------------------------------------------------- nourriture et balle
-
-    public void Feed(FoodKind kind)
-    {
-        if (_hidden || _food is not null || _punishing) return;
-        RemoveBall();
-        Unglue(drop: true);
-        var m = MonitorOfPet;
-        if (m is null) return;
-        double scale = m.Scale;
-        double side = _rng.NextDouble() < 0.5 ? -1 : 1;
-        double x = _body.X + side * (150 + _rng.NextDouble() * 150) * scale;
-        double margin = 60 * scale;
-        if (x < m.WorkArea.Left + margin || x > m.WorkArea.Right - margin) x = _body.X - side * 200 * scale;
-        x = Math.Clamp(x, m.WorkArea.Left + margin, m.WorkArea.Right - margin);
-
-        _food = new FoodProp(kind);
-        _food.Body.X = x;
-        _food.Body.Y = m.WorkArea.Top + 40 * scale;
-        _food.Show();
-        ClearPester();
-    }
-
-    private void UpdateFood(double dt)
-    {
-        if (_food is null) return;
-        var r = PhysicsEngine.Step(_food.Body, _platforms, _world.Monitors, FoodProp.Physics, dt);
-        if (_food.Body.Grounded) _food.Landed = true;
-        if (r.Rescued) _food.Landed = false;
-        _food.Place();
-
-        double scale = ScaleAt(_body.X, _body.Y);
-        bool close = Math.Abs(_food.Body.X - _body.X) <= (BehaviorBrain.ReachDistance + 2) * scale
-                     && Math.Abs(_food.Body.Y - _body.Y) <= 30 * scale;
-        if (_food.Landed && close && _body.Grounded && _brain.State != PetState.Eating && !_asleep)
-        {
-            var kind = _food.Kind;
-            _brain.Trigger(PetState.Eating, 2);
-            NeedsEngine.Feed(_needs, kind);
-            Bond(BondEvent.Feed);
-            RemoveFood();
-            _speech.Say(kind switch
-            {
-                FoodKind.Cookie => "fed_cookie",
-                FoodKind.Cake => "fed_cake",
-                _ => "fed_apple",
-            });
-            MarkCared();
-        }
-    }
-
-    public void StartBall()
-    {
-        if (_hidden || _punishing) return;
-        RemoveBall();
-        Unglue(drop: true);
-        var m = MonitorOfPet;
-        if (m is null) return;
-        _ballKicks = 0;
-        _ball = new BallProp();
-        _ball.Body.X = Math.Clamp(_body.X + 250 * m.Scale, m.WorkArea.Left + 60 * m.Scale, m.WorkArea.Right - 60 * m.Scale);
-        _ball.Body.Y = m.WorkArea.Top + 40 * m.Scale;
-        _ball.RightClicked += RemoveBall;
-        _ball.Show();
-        _speech.Say("ball");
-        MarkCared();
-    }
-
-    private void UpdateBall(double dt, double scale)
-    {
-        if (_ball is null) return;
-        _ball.Tick(dt, _platforms, _world.Monitors);
-
-        bool close = Math.Abs(_ball.Body.X - _body.X) <= 30 * scale && Math.Abs(_ball.Body.Y - _body.Y) <= 40 * scale;
-        if (close && !_ball.Body.Held && _body.Grounded && !_asleep)
-        {
-            double dir = _ball.Body.X >= _body.X ? 1 : -1;
-            _ball.Kick(dir * (400 + _rng.NextDouble() * 400) * scale, -(400 + _rng.NextDouble() * 300) * scale);
-            if (_ballKicks < 5)
-            {
-                _ballKicks++;
-                NeedsEngine.BallKick(_needs);
-                Bond(BondEvent.BallKick);
-            }
-            MarkCared();
-        }
-        if (_ball.IdleSeconds > 60) RemoveBall();
-    }
+    // ---------------------------------------------------------------- nourriture et balle (jeux : GameLoop.Play.cs)
 
     private void RemoveFood()
     {

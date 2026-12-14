@@ -61,5 +61,8 @@ public static class NeedsEngine
     public static void Pet(Needs n) { n.Fun += 10; n.Happiness += 5; n.Clamp(); }
     public static void Click(Needs n) { n.Fun += 3; n.Clamp(); }
     public static void BallKick(Needs n) { n.Fun += 6; n.Clamp(); }
+    /// <summary>Jouer fatigue un peu (il est paresseux).</summary>
+    public static void Play(Needs n, double fun = 8, double energy = 3) { n.Fun += fun; n.Happiness += 2; n.Energy -= energy; n.Clamp(); }
+    public static void Tickle(Needs n) { n.Fun += 8; n.Happiness += 4; n.Clamp(); }
     public static void ClickSpam(Needs n) { n.Happiness -= 5; n.Clamp(); }
 }

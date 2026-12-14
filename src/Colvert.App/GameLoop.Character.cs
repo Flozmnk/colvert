@@ -426,7 +426,7 @@ public sealed partial class GameLoop
             _corner.Show();
         }
         _corner.PlaceOn(m);
-        _pet.EnsureTopmost();
+        ApplyZ();
     }
 
     private void HideCorner()
@@ -501,7 +501,7 @@ public sealed partial class GameLoop
         _body.Grounded = true;
         _body.StandingOn = CornerWindow.PlatformId;
         _body.AnchorDx = _body.X - floor.OwnerLeft;
-        _pet.EnsureTopmost();
+        ApplyZ();
     }
 
     private void EndCorner(bool early)

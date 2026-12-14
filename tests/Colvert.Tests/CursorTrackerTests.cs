@@ -16,7 +16,38 @@ public class CursorTrackerTests
             // va-et-vient doux de ±20 px (≈ 80 px/s au plus)
             if (tr.Update(50 + 20 * Math.Sin(4 * t), 50, t, pet, 1) == CursorEvent.Petting) pets++;
         }
-        Assert.InRange(pets, 2, 3);
+        Assert.InRange(pets, 3, 5);
+    }
+
+    [Fact]
+    public void First_pet_comes_quickly()
+    {
+        var tr = new CursorTracker();
+        var pet = new RectD(0, 0, 100, 100);
+        double first = -1;
+        for (int i = 0; i <= 60 && first < 0; i++)
+        {
+            double t = i / 30.0;
+            if (tr.Update(50 + 10 * Math.Sin(3 * t), 50, t, pet, 1) == CursorEvent.Petting) first = t;
+        }
+        Assert.InRange(first, 0.4, 1.0);
+    }
+
+    [Fact]
+    public void Fast_back_and_forth_is_a_tickle()
+    {
+        var tr = new CursorTracker();
+        var pet = new RectD(0, 0, 200, 200);
+        int tickles = 0, pets = 0;
+        for (int i = 0; i <= 120; i++)
+        {
+            double t = i / 60.0;
+            // ±60 px à 3 allers-retours par seconde : ≈ 1100 px/s
+            var ev = tr.Update(100 + 60 * Math.Sin(2 * Math.PI * 3 * t), 100, t, pet, 1);
+            if (ev == CursorEvent.Tickle) tickles++;
+            if (ev == CursorEvent.Petting) pets++;
+        }
+        Assert.Equal(2, tickles);
     }
 
     [Fact]

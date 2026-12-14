@@ -32,10 +32,18 @@ public sealed class TrayMenu : IDisposable
             dd.ShowImageMargin = false;
             dd.BackColor = _menu.BackColor;
         }
+        var play = new WinForms.ToolStripMenuItem("Jouer");
+        play.DropDownItems.Add("Balle (va chercher !)", null, (_, _) => _loop.StartBall());
+        play.DropDownItems.Add("Cache-cache", null, (_, _) => _loop.StartHideAndSeek());
+        if (play.DropDown is WinForms.ToolStripDropDownMenu pd)
+        {
+            pd.ShowImageMargin = false;
+            pd.BackColor = _menu.BackColor;
+        }
         _menu.Items.Add("Fiche de Colvert", null, (_, _) => _loop.ShowStats());
         _menu.Items.Add(new WinForms.ToolStripSeparator());
         _menu.Items.Add(feed);
-        _menu.Items.Add("Jouer à la balle", null, (_, _) => _loop.StartBall());
+        _menu.Items.Add(play);
         _menu.Items.Add("Au coin !", null, (_, _) => _loop.PunishNow());
         _menu.Items.Add(new WinForms.ToolStripSeparator());
         _voice = new WinForms.ToolStripMenuItem("Voix de Colvert") { CheckOnClick = false };
@@ -84,6 +92,10 @@ public sealed class TrayMenu : IDisposable
         Add("Danser", _loop.TestDance);
         Add("Fêter ton anniversaire", _loop.TestBirthday);
         Add("Endormir / réveiller", _loop.TestSleep);
+        test.DropDownItems.Add(new WinForms.ToolStripSeparator());
+        Add("Chute de haut (aïe)", _loop.TestOuch);
+        Add("Grimper sur une fenêtre", _loop.TestClimb);
+        Add("Cache-cache", _loop.StartHideAndSeek);
         if (test.DropDown is WinForms.ToolStripDropDownMenu dd)
         {
             dd.ShowImageMargin = false;

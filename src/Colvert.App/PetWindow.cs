@@ -101,14 +101,10 @@ public sealed class PetWindow : Window
         if (left == _lastLeft && top == _lastTop) return;
         _lastLeft = left;
         _lastTop = top;
-        Native.SetWindowPos(Handle, Native.HWND_TOPMOST, left, top, 0, 0,
-            Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+        // Sans toucher à l'ordre des fenêtres : c'est ZOrder qui décide s'il est devant ou derrière.
+        Native.SetWindowPos(Handle, IntPtr.Zero, left, top, 0, 0,
+            Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER | Native.SWP_NOZORDER);
     }
-
-    /// <summary>Repasse au premier plan (d'autres fenêtres « toujours visibles » peuvent passer devant).</summary>
-    public void EnsureTopmost() =>
-        Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0,
-            Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
 
     public void Render(PetFrame f)
     {

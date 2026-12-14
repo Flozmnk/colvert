@@ -58,7 +58,8 @@ public static class ClipTimeline
 public static class ClipChooser
 {
     /// <param name="hearts">Niveau d'amitié : à partir de 7 cœurs, une caresse lui fait des yeux en cœur.</param>
-    public static ClipPlan? Choose(PetState s, Pose p, Mood m, double t, bool cursorNear, int hearts = 1)
+    /// <param name="stateTime">Secondes depuis le début de ce que fait Colvert.</param>
+    public static ClipPlan? Choose(PetState s, Pose p, Mood m, double t, bool cursorNear, int hearts = 1, double stateTime = 0)
     {
         var dir = cursorNear ? ClipDirection.ThreeQuarter : ClipDirection.Front;
         switch (s)
@@ -72,6 +73,11 @@ public static class ClipChooser
             case PetState.Cornered: return new("sad", ClipDirection.Back, 0, 5, ClipMode.PingPong, 2);
             case PetState.Sleeping: return new("sleepy_sit", ClipDirection.Front, 0, 5, ClipMode.Loop, 2.5, LoopFrom: 3);
             case PetState.Waving: return new("joy", ClipDirection.Front, 1, 2, ClipMode.PingPong, 5);
+            case PetState.Tickled: return new("happy_tears", ClipDirection.Front, 0, 5, ClipMode.PingPong, 8);
+            // Aïe : il voit des étoiles, puis se frotte la tête.
+            case PetState.Ouch: return stateTime < 1.3
+                ? new("sad", ClipDirection.Front, 5, 5, ClipMode.Once, 1)
+                : new("sad", ClipDirection.Front, 4, 4, ClipMode.Once, 1);
             case PetState.Glued: return new("cry", ClipDirection.Front, 0, 5, ClipMode.PingPong, 3);
             case PetState.Dancing:
             {

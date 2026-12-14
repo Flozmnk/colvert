@@ -29,6 +29,10 @@ public static class PoseResolver
             case PetState.Waving: return Pose.Wave;
             case PetState.Jumping: return Pose.Joy;
             case PetState.Grumpy: return Pose.Angry;
+            case PetState.Tickled: return Pose.Laugh;
+            case PetState.Ouch: return Pose.Sad;
+            case PetState.Climbing: return Pose.Back;
+            case PetState.Hiding: return Pose.ThreeQuarter;
             case PetState.Dancing: return PositiveMod(t, 4) < 3 ? Pose.Joy : Pose.Laugh;
             case PetState.Glued:
             {

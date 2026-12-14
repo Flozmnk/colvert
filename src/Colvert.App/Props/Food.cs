@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Input;
 using System.Windows.Shapes;
+using Colvert.App.Win32;
 using Colvert.Core.Physics;
 using Colvert.Core.Vitals;
 
@@ -21,10 +23,52 @@ public sealed class FoodProp : PropWindow
             FoodKind.Cake => Cake(),
             _ => Apple(),
         };
+        Cursor = Cursors.Hand;
+        // Dans la main de Flo : clic gauche = la lâcher, clic droit = la reprendre.
+        MouseLeftButtonUp += (_, e) => { e.Handled = true; if (InHand) Release(); };
+        MouseRightButtonUp += (_, e) => { e.Handled = true; Cancelled?.Invoke(); };
     }
 
     public FoodKind Kind { get; }
     public bool Landed { get; set; }
+
+    /// <summary>Flo la tient au bout de la souris, au-dessus de Colvert.</summary>
+    public bool InHand { get; private set; }
+
+    public double InHandSeconds { get; private set; }
+
+    public event Action? Cancelled;
+
+    public void TakeInHand()
+    {
+        InHand = true;
+        InHandSeconds = 0;
+        Body.Held = true;
+        Body.Drop();
+        FollowCursor(0);
+    }
+
+    /// <summary>Suit la souris : le curseur tient la friandise par le haut.</summary>
+    public void FollowCursor(double dt)
+    {
+        if (!InHand) return;
+        InHandSeconds += dt;
+        var (x, y) = SystemState.CursorPos();
+        double dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        Body.X = x;
+        Body.Y = y + 30 * dpi;
+        Place();
+    }
+
+    public void Release()
+    {
+        if (!InHand) return;
+        InHand = false;
+        Body.Held = false;
+        Body.Vx = 0;
+        Body.Vy = 0;
+        Body.Drop();
+    }
 
     private static Canvas NewCanvas() => new() { Width = 36, Height = 36 };
 

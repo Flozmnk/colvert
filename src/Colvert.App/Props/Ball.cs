@@ -36,6 +36,7 @@ public sealed class BallProp : PropWindow
         Canvas.SetTop(shine, 6);
         c.Children.Add(shine);
         Content = c;
+        Cursor = Cursors.Hand;
 
         MouseLeftButtonDown += (_, e) =>
         {
@@ -43,16 +44,46 @@ public sealed class BallProp : PropWindow
             var (x, y) = SystemState.CursorPos();
             _grab = (Body.X - x, Body.Y - y);
             _pressed = true;
+            InHand = false;
+            Carried = false;
             Body.Held = true;
             Body.Drop();
             CaptureMouse();
         };
-        MouseLeftButtonUp += (_, e) => { e.Handled = true; Throw(); };
+        MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            if (InHand && !_pressed) { _pressed = true; InHand = false; }   // un simple clic la lance aussi
+            Throw();
+        };
         LostMouseCapture += (_, _) => Throw();
         MouseRightButtonUp += (_, e) => { e.Handled = true; RightClicked?.Invoke(); };
     }
 
     public event Action? RightClicked;
+
+    /// <summary>Flo vient de la lancer : Colvert peut aller la chercher.</summary>
+    public event Action? Thrown;
+
+    /// <summary>Colvert la tient dans son bec : il la rapporte.</summary>
+    public bool Carried { get; set; }
+
+    /// <summary>La balle apparaît dans la main de Flo : elle suit la souris jusqu'au lancer.</summary>
+    public void StartInHand()
+    {
+        var (x, y) = SystemState.CursorPos();
+        double dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX;
+        _grab = (0, 16 * dpi);
+        Body.X = x;
+        Body.Y = y + 16 * dpi;
+        Body.Held = true;
+        Body.Drop();
+        _pressed = false;
+        InHand = true;
+    }
+
+    /// <summary>Elle suit la souris sans qu'on appuie (juste après l'avoir sortie du menu).</summary>
+    public bool InHand { get; private set; }
 
     /// <summary>Secondes depuis le dernier coup de patte ou lancer.</summary>
     public double IdleSeconds { get; private set; }
@@ -70,7 +101,11 @@ public sealed class BallProp : PropWindow
         IdleSeconds += dt;
         var (cx, cy) = SystemState.CursorPos();
         _tracker.Update(cx, cy, _clock.Elapsed.TotalSeconds, new RectD(0, 0, 0, 0), 1);
-        if (Body.Held)
+        if (Carried)
+        {
+            IdleSeconds = 0;
+        }
+        else if (Body.Held)
         {
             Body.X = cx + _grab.dx;
             Body.Y = cy + _grab.dy;
@@ -94,5 +129,6 @@ public sealed class BallProp : PropWindow
         double speed = Math.Sqrt(vx * vx + vy * vy);
         if (speed > MaxThrowSpeed) { vx *= MaxThrowSpeed / speed; vy *= MaxThrowSpeed / speed; }
         Kick(vx, vy);
+        Thrown?.Invoke();
     }
 }
