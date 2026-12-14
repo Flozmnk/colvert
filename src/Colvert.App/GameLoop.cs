@@ -300,7 +300,7 @@ public sealed partial class GameLoop
         // Animation image par image des planches de Flo quand il y en a une pour ce moment ;
         // ses effets (notes, Zz, larmes…) sont dessinés dedans, donc pas d'emote ajoutée par le code.
         ClipFrame? clipFrame = null;
-        if (ClipChooser.Choose(state, pose, mood, t, _cursor.IsNear) is { } plan && _skin.Clip(plan.Name, plan.Direction) is { } clip)
+        if (ClipChooser.Choose(state, pose, mood, t, _cursor.IsNear, _friendship.Level) is { } plan && _skin.Clip(plan.Name, plan.Direction) is { } clip)
         {
             if (plan.Key != _clipKey)
             {

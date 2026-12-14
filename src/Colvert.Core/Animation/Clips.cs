@@ -57,12 +57,13 @@ public static class ClipTimeline
 /// </summary>
 public static class ClipChooser
 {
-    public static ClipPlan? Choose(PetState s, Pose p, Mood m, double t, bool cursorNear)
+    /// <param name="hearts">Niveau d'amitié : à partir de 7 cœurs, une caresse lui fait des yeux en cœur.</param>
+    public static ClipPlan? Choose(PetState s, Pose p, Mood m, double t, bool cursorNear, int hearts = 1)
     {
         var dir = cursorNear ? ClipDirection.ThreeQuarter : ClipDirection.Front;
         switch (s)
         {
-            case PetState.Petted: return new("love", ClipDirection.Front, 0, 5, ClipMode.Once, 8);
+            case PetState.Petted: return new(hearts >= 7 ? "lovestruck" : "love", ClipDirection.Front, 0, 5, ClipMode.Once, 8);
             case PetState.Surprised: return new("surprise", ClipDirection.Front, 0, 5, ClipMode.Once, 10);
             case PetState.Held: return new("shock", ClipDirection.Front, 1, 4, ClipMode.PingPong, 8);
             case PetState.Falling: return new("shock", ClipDirection.Front, 2, 3, ClipMode.Loop, 10);
@@ -88,6 +89,7 @@ public static class ClipChooser
                     Pose.Laugh => new("laugh", dir, 0, 5, ClipMode.Once, 8),
                     Pose.Sad => new("sad", dir, 0, 5, ClipMode.Loop, 3, LoopFrom: 2),
                     Pose.Think when m == Mood.Sleepy => new("sleepy", dir, 0, 2, ClipMode.PingPong, 3),
+                    Pose.Think when m == Mood.Bored => new("puzzled", dir, 0, 5, ClipMode.PingPong, 3),
                     Pose.Think => new("think", dir, 0, 5, ClipMode.Once, 4),
                     _ => null,
                 };

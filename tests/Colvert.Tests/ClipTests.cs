@@ -68,6 +68,14 @@ public class ClipChooserTests
         Assert.Equal(clip, ClipChooser.Choose(s, Pose.Front, Mood.Neutral, 0, false)!.Name);
 
     [Fact]
+    public void Best_friends_get_heart_eyes_and_bored_is_puzzled()
+    {
+        Assert.Equal("lovestruck", ClipChooser.Choose(PetState.Petted, Pose.Love, Mood.Happy, 0, false, hearts: 7)!.Name);
+        Assert.Equal("love", ClipChooser.Choose(PetState.Petted, Pose.Love, Mood.Happy, 0, false, hearts: 6)!.Name);
+        Assert.Equal("puzzled", ClipChooser.Choose(PetState.Idle, Pose.Think, Mood.Bored, 0, false)!.Name);
+    }
+
+    [Fact]
     public void Cornered_shows_his_back()
     {
         var p = ClipChooser.Choose(PetState.Cornered, Pose.Back, Mood.Sulking, 0, false)!;
