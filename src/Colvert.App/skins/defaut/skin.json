@@ -7,6 +7,10 @@
       "frames": [
         "front.png"
       ],
+      "body": "front_body.png",
+      "head": "front_head.png",
+      "neckY": 0.573,
+      "pivotX": 0.496,
       "footY": 0.972,
       "scale": 1.0
     },
@@ -14,6 +18,10 @@
       "frames": [
         "profile.png"
       ],
+      "body": "profile_body.png",
+      "head": "profile_head.png",
+      "neckY": 0.559,
+      "pivotX": 0.589,
       "footY": 0.972,
       "scale": 1.0
     },
@@ -21,6 +29,10 @@
       "frames": [
         "back.png"
       ],
+      "body": "back_body.png",
+      "head": "back_head.png",
+      "neckY": 0.568,
+      "pivotX": 0.492,
       "footY": 0.972,
       "scale": 1.0
     },
@@ -28,6 +40,10 @@
       "frames": [
         "three_quarter.png"
       ],
+      "body": "three_quarter_body.png",
+      "head": "three_quarter_head.png",
+      "neckY": 0.567,
+      "pivotX": 0.504,
       "footY": 0.972,
       "scale": 1.0
     },
@@ -35,6 +51,10 @@
       "frames": [
         "joy.png"
       ],
+      "body": "joy_body.png",
+      "head": "joy_head.png",
+      "neckY": 0.599,
+      "pivotX": 0.483,
       "footY": 0.967,
       "scale": 1.233
     },
@@ -42,6 +62,10 @@
       "frames": [
         "angry.png"
       ],
+      "body": "angry_body.png",
+      "head": "angry_head.png",
+      "neckY": 0.625,
+      "pivotX": 0.406,
       "footY": 0.967,
       "scale": 1.233
     },
@@ -49,6 +73,10 @@
       "frames": [
         "love.png"
       ],
+      "body": "love_body.png",
+      "head": "love_head.png",
+      "neckY": 0.448,
+      "pivotX": 0.52,
       "footY": 0.968,
       "scale": 1.233
     },
@@ -56,6 +84,10 @@
       "frames": [
         "sad.png"
       ],
+      "body": "sad_body.png",
+      "head": "sad_head.png",
+      "neckY": 0.588,
+      "pivotX": 0.382,
       "footY": 0.967,
       "scale": 1.233
     },
@@ -63,6 +95,10 @@
       "frames": [
         "surprised.png"
       ],
+      "body": "surprised_body.png",
+      "head": "surprised_head.png",
+      "neckY": 0.636,
+      "pivotX": 0.473,
       "footY": 0.968,
       "scale": 1.233
     },
@@ -70,6 +106,10 @@
       "frames": [
         "laugh.png"
       ],
+      "body": "laugh_body.png",
+      "head": "laugh_head.png",
+      "neckY": 0.586,
+      "pivotX": 0.51,
       "footY": 0.967,
       "scale": 1.233
     },
@@ -77,6 +117,10 @@
       "frames": [
         "walk.png"
       ],
+      "body": "walk_body.png",
+      "head": "walk_head.png",
+      "neckY": 0.568,
+      "pivotX": 0.52,
       "footY": 0.955,
       "scale": 1.71
     },
@@ -84,6 +128,10 @@
       "frames": [
         "wave.png"
       ],
+      "body": "wave_body.png",
+      "head": "wave_head.png",
+      "neckY": 0.559,
+      "pivotX": 0.613,
       "footY": 0.955,
       "scale": 1.71
     },
@@ -91,6 +139,10 @@
       "frames": [
         "sleep.png"
       ],
+      "body": "sleep_body.png",
+      "head": "sleep_head.png",
+      "neckY": 0.736,
+      "pivotX": 0.438,
       "footY": 0.955,
       "scale": 1.71
     },
@@ -98,6 +150,10 @@
       "frames": [
         "think.png"
       ],
+      "body": "think_body.png",
+      "head": "think_head.png",
+      "neckY": 0.706,
+      "pivotX": 0.383,
       "footY": 0.958,
       "scale": 1.71
     }

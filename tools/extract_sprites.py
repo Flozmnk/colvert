@@ -5,6 +5,8 @@ Usage : python3 tools/extract_sprites.py <planche.jpg> <dossier_sortie>
 La planche (1344x615) est sur fond de papier quadrillé crème, avec des légendes
 sous chaque pose. Les cases sont mesurées une fois pour toutes ci-dessous.
 Produit aussi skin.json et colvert.ico (dans le dossier parent de skins/).
+Les emotes dessinées sur la planche (notes, cœurs, Z…) sont retirées : l'appli les anime elle-même.
+Chaque pose est aussi coupée au cou en deux calques (corps / tête) pour animer la tête séparément.
 """
 import json
 import sys
@@ -121,6 +123,74 @@ def extract(sheet: Image.Image, box, paper) -> Image.Image:
     return out
 
 
+# Le cou (bas de la tête), en fraction de la hauteur du canard, quand la détection automatique se trompe
+# (visage rouge de la colère, tête penchée de la tristesse).
+NECK_OVERRIDE = {"angry": 0.60, "sad": 0.56}
+NECK_OVERLAP = 4   # px : la tête déborde un peu sur le corps pour cacher la jointure quand elle bouge
+
+
+def main_component(alpha: np.ndarray) -> np.ndarray:
+    """Le plus grand morceau opaque : le canard, sans les emotes dessinées autour (notes, cœurs, Z…)."""
+    mask = alpha > 40
+    h, w = mask.shape
+    labels = np.zeros((h, w), dtype=np.int32)
+    best_size, best_label, current = 0, 0, 0
+    for sy in range(h):
+        for sx in range(w):
+            if not mask[sy, sx] or labels[sy, sx]:
+                continue
+            current += 1
+            labels[sy, sx] = current
+            q = deque([(sy, sx)])
+            size = 0
+            while q:
+                y, x = q.popleft()
+                size += 1
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = y + dy, x + dx
+                        if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not labels[ny, nx]:
+                            labels[ny, nx] = current
+                            q.append((ny, nx))
+            if size > best_size:
+                best_size, best_label = size, current
+    keep = labels == best_label
+    # Garde aussi le bord adouci (alpha faible) autour du canard.
+    return np.asarray(Image.fromarray((keep * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0
+
+
+def find_neck(rgba: np.ndarray, body: np.ndarray, name: str) -> int:
+    ys = np.where(body.any(axis=1))[0]
+    top, bottom = int(ys[0]), int(ys[-1])
+    height = bottom - top
+    if name in NECK_OVERRIDE:
+        return int(top + NECK_OVERRIDE[name] * height)
+    r, g, b = (rgba[..., i].astype(int) for i in range(3))
+    red = body & (r > 150) & (g < 120) & (b < 120)
+    white = body & (r > 200) & (g > 200) & (b > 190)
+    for y in range(int(top + 0.40 * height), bottom):
+        if red[y].sum() >= 5 and white[max(top, y - 2):y + 12].sum() >= 6:
+            return y
+    return int(top + 0.57 * height)
+
+
+def split_layers(img: Image.Image, name: str):
+    """Canard nettoyé (sans emotes), son corps et sa tête sur des images de même taille, et la hauteur du cou."""
+    rgba = np.asarray(img).copy()
+    body_mask = main_component(rgba[..., 3])
+    rgba[..., 3] = np.where(body_mask, rgba[..., 3], 0)
+    clean = Image.fromarray(rgba)
+
+    neck = find_neck(rgba, body_mask, name)
+    head = rgba.copy()
+    head[neck + NECK_OVERLAP:, :, 3] = 0
+    body = rgba.copy()
+    body[:max(0, neck - 2), :, 3] = 0
+    cols = np.where(rgba[neck - 1:neck + 2, :, 3].max(axis=0) > 128)[0]
+    pivot_x = float(cols.mean()) / img.width if cols.size else 0.5
+    return clean, Image.fromarray(body), Image.fromarray(head), round(neck / img.height, 3), round(pivot_x, 3)
+
+
 def foot_y(img: Image.Image) -> float:
     a = np.asarray(img.getchannel("A"))
     rows = np.where(a.max(axis=1) > 128)[0]
@@ -139,8 +209,19 @@ def main(sheet_path: str, out_dir: str) -> None:
     poses = {}
     for fname, pose, *box in CELLS:
         img = extract(sheet, box, paper)
-        img.save(out / f"{fname}.png")
-        poses[pose] = {"frames": [f"{fname}.png"], "footY": foot_y(img), "scale": ROW_SCALE[box[1]]}
+        clean, body, head, neck_y, pivot_x = split_layers(img, fname)
+        clean.save(out / f"{fname}.png")
+        body.save(out / f"{fname}_body.png")
+        head.save(out / f"{fname}_head.png")
+        poses[pose] = {
+            "frames": [f"{fname}.png"],
+            "body": f"{fname}_body.png",
+            "head": f"{fname}_head.png",
+            "neckY": neck_y,
+            "pivotX": pivot_x,
+            "footY": foot_y(clean),
+            "scale": ROW_SCALE[box[1]],
+        }
 
     reference = Image.open(out / "front.png").height
     skin = {"name": out.name, "profileFaces": "left", "referenceHeight": reference, "poses": poses}

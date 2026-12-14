@@ -7,6 +7,8 @@ public enum PetState
     Idle, Walking, Sitting, Sleeping, Falling, Held, Surprised, Petted, Sulking, GoingToTarget, Eating, ChasingBall,
     // Étape 2
     Cornered, Glued, Waving, Jumping,
+    // Étape 3
+    Grumpy, Dancing,
 }
 
 /// <param name="TargetX">X d'un aliment ou de la balle à rejoindre, sinon null.</param>

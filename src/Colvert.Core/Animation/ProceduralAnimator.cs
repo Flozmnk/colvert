@@ -39,6 +39,15 @@ public static class ProceduralAnimator
             case PetState.Cornered:
                 Breathe(0.01, 0.2, t, ref sx, ref sy);
                 break;
+            case PetState.Dancing:
+                offsetY = -5 * Math.Abs(Math.Sin(2 * Math.PI * 1.2 * t));
+                rot = 6 * Math.Sin(2 * Math.PI * 0.6 * t);
+                break;
+            case PetState.Grumpy:
+                double shake = stateTime < 0.5 ? 1 - stateTime / 0.5 : 0;
+                rot = 4 * shake * Math.Sin(2 * Math.PI * 9 * t);
+                Breathe(0.015, 0.8, t, ref sx, ref sy);
+                break;
             case PetState.Waving:
                 rot = 3 * Math.Sin(2 * Math.PI * 2.0 * t);
                 break;

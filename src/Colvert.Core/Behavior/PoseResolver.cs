@@ -27,6 +27,8 @@ public static class PoseResolver
             case PetState.Cornered: return Pose.Back;
             case PetState.Waving: return Pose.Wave;
             case PetState.Jumping: return Pose.Joy;
+            case PetState.Grumpy: return Pose.Angry;
+            case PetState.Dancing: return PositiveMod(t, 4) < 3 ? Pose.Joy : Pose.Laugh;
             case PetState.Glued:
             {
                 double c = PositiveMod(t, 9);
