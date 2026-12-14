@@ -86,13 +86,14 @@ public static class PhysicsEngine
             return new StepResult(false, 0, lost, false);
         }
 
-        // En l'air
+        // En l'air : intégration exacte pour une gravité constante (vitesse moyenne sur le pas).
+        double vyOld = b.Vy;
         b.Vy = Math.Min(b.Vy + p.Gravity * scale * dt, p.MaxFall * scale);
         b.Vx *= Math.Max(0, 1 - p.AirDrag * dt);
 
-        double yPrev = b.Y;
+        double yPrev = b.Y, xPrev = b.X;
         double xNew = ClampX(b, b.X + b.Vx * dt, monitors, mon, p, scale);
-        double yNew = b.Y + b.Vy * dt;
+        double yNew = b.Y + (vyOld + b.Vy) / 2 * dt;
 
         if (mon is not null)
         {
@@ -101,16 +102,24 @@ public static class PhysicsEngine
         }
 
         Platform? hit = null;
-        if (b.Vy > 0)
+        double xHit = xNew;
+        if (b.Vy > 0 && yNew > yPrev)
         {
             foreach (var q in platforms)
-                if (q.Y >= yPrev && q.Y <= yNew && q.ContainsX(xNew) && (hit is null || q.Y < hit.Value.Y))
-                    hit = q;
+            {
+                if (q.Y < yPrev || q.Y > yNew || (hit is not null && q.Y >= hit.Value.Y)) continue;
+                // Position horizontale au moment exact où il traverse la hauteur de la plateforme.
+                double x = xPrev + (xNew - xPrev) * ((q.Y - yPrev) / (yNew - yPrev));
+                if (!q.ContainsX(x)) continue;
+                hit = q;
+                xHit = x;
+            }
         }
 
-        b.X = xNew;
+        b.X = hit is null ? xNew : xHit;
         if (hit is { } h)
         {
+            xNew = xHit;
             landed = true;
             impact = b.Vy;
             b.Y = h.Y;
