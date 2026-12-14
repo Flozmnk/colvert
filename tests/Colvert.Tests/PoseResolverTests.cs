@@ -38,3 +38,22 @@ public class PoseResolverTests
         Assert.Equal(Pose.Front, PoseResolver.Resolve(PetState.Idle, Mood.Neutral, false, 23));
     }
 }
+
+public class PoseResolverStep2Tests
+{
+    [Theory]
+    [InlineData(PetState.Cornered, Pose.Back)]
+    [InlineData(PetState.Waving, Pose.Wave)]
+    [InlineData(PetState.Jumping, Pose.Joy)]
+    public void New_state_poses(PetState s, Pose p) =>
+        Assert.Equal(p, PoseResolver.Resolve(s, Mood.Neutral, false, 0));
+
+    [Fact]
+    public void Glued_cycles_front_sad_think()
+    {
+        Assert.Equal(Pose.Front, PoseResolver.Resolve(PetState.Glued, Mood.Bored, false, 1));
+        Assert.Equal(Pose.Sad, PoseResolver.Resolve(PetState.Glued, Mood.Bored, false, 4));
+        Assert.Equal(Pose.Think, PoseResolver.Resolve(PetState.Glued, Mood.Bored, false, 7));
+        Assert.Equal(Pose.Front, PoseResolver.Resolve(PetState.Glued, Mood.Bored, false, 10));
+    }
+}

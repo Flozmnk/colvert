@@ -46,3 +46,21 @@ public class ProceduralAnimatorTests
         Assert.Equal(1, after.ScaleY, 6);
     }
 }
+
+public class ProceduralAnimatorStep2Tests
+{
+    [Fact]
+    public void Glued_floats_3px_at_1Hz()
+    {
+        Assert.Equal(3, ProceduralAnimator.Compute(PetState.Glued, 0.25, 0, 10).OffsetY, 6);
+        Assert.Equal(-3, ProceduralAnimator.Compute(PetState.Glued, 0.75, 0, 10).OffsetY, 6);
+        Assert.Equal(0, ProceduralAnimator.Compute(PetState.Glued, 1.0, 0, 10).OffsetY, 6);
+    }
+
+    [Fact]
+    public void Cornered_breathes_slowly()
+    {
+        for (double t = 0; t < 10; t += 0.05)
+            Assert.InRange(ProceduralAnimator.Compute(PetState.Cornered, t, t, 10).ScaleY, 0.99, 1.01);
+    }
+}

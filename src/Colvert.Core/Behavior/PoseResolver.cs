@@ -24,6 +24,14 @@ public static class PoseResolver
             case PetState.Sulking: return Pose.Sad;
             case PetState.Eating: return Pose.Joy;
             case PetState.Sitting: return Pose.Front;
+            case PetState.Cornered: return Pose.Back;
+            case PetState.Waving: return Pose.Wave;
+            case PetState.Jumping: return Pose.Joy;
+            case PetState.Glued:
+            {
+                double c = PositiveMod(t, 9);
+                return c < 3 ? Pose.Front : c < 6 ? Pose.Sad : Pose.Think;
+            }
         }
 
         // Idle

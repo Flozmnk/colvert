@@ -31,6 +31,16 @@ public static class ProceduralAnimator
                 rot = 8 * Math.Sin(2 * Math.PI * 1.5 * t);
                 break;
             case PetState.Falling:
+            case PetState.Jumping:
+                break;
+            case PetState.Glued:
+                offsetY = 3 * Math.Sin(2 * Math.PI * 1.0 * t);
+                break;
+            case PetState.Cornered:
+                Breathe(0.01, 0.2, t, ref sx, ref sy);
+                break;
+            case PetState.Waving:
+                rot = 3 * Math.Sin(2 * Math.PI * 2.0 * t);
                 break;
             case PetState.Sleeping:
                 Breathe(0.03, 0.2, t, ref sx, ref sy);

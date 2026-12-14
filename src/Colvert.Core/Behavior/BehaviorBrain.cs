@@ -5,13 +5,19 @@ namespace Colvert.Core.Behavior;
 public enum PetState
 {
     Idle, Walking, Sitting, Sleeping, Falling, Held, Surprised, Petted, Sulking, GoingToTarget, Eating, ChasingBall,
+    // Étape 2
+    Cornered, Glued, Waving, Jumping,
 }
 
 /// <param name="TargetX">X d'un aliment ou de la balle à rejoindre, sinon null.</param>
 /// <param name="PlatformX1">Bornes de la plateforme sous Colvert (pour faire demi-tour).</param>
+/// <param name="OnWindowTop">Il est posé sur le haut d'une fenêtre (pas sur le sol).</param>
+/// <param name="CanSitOnWindows">Amitié niveau 2 : il a le droit de s'asseoir sur les fenêtres.</param>
+/// <param name="TargetIsPester">La cible est la fenêtre de Flo (pot-de-colle) : il y va d'un bon pas.</param>
 public readonly record struct BrainInput(
     Mood Mood, bool Grounded, bool Held, double? TargetX, bool TargetIsBall,
-    double PetX, double PlatformX1, double PlatformX2, bool CursorNear, double CursorX, double Scale);
+    double PetX, double PlatformX1, double PlatformX2, bool CursorNear, double CursorX, double Scale,
+    bool OnWindowTop = false, bool CanSitOnWindows = true, bool TargetIsPester = false);
 
 /// <param name="Facing">-1 = regarde à gauche, +1 = à droite.</param>
 public readonly record struct BrainOutput(PetState State, double DesiredVx, int Facing);
@@ -21,6 +27,7 @@ public sealed class BehaviorBrain
 {
     public const double WalkSpeed = 60;          // px/s à 100 %
     public const double TargetSpeedFactor = 2;   // il se dépêche pour la nourriture
+    public const double PesterSpeedFactor = 1.5;
     public const double EdgeMargin = 20;
     public const double ReachDistance = 20;
 
@@ -74,7 +81,7 @@ public sealed class BehaviorBrain
 
         if (!i.Grounded)
         {
-            if (_forced == PetState.Surprised) return Set(PetState.Surprised, 0);
+            if (_forced is PetState.Surprised or PetState.Jumping or PetState.Glued) return Set(_forced.Value, 0);
             return Set(PetState.Falling, 0);
         }
 
@@ -91,13 +98,16 @@ public sealed class BehaviorBrain
             var state = i.TargetIsBall ? PetState.ChasingBall : PetState.GoingToTarget;
             double dx = tx - i.PetX;
             if (dx != 0) _facing = Math.Sign(dx);
-            double vx = Math.Abs(dx) <= ReachDistance * scale ? 0 : _facing * WalkSpeed * TargetSpeedFactor * scale;
+            double factor = i.TargetIsPester ? PesterSpeedFactor : TargetSpeedFactor;
+            double vx = Math.Abs(dx) <= ReachDistance * scale ? 0 : _facing * WalkSpeed * factor * scale;
             return Set(state, vx);
         }
         if (State is PetState.GoingToTarget or PetState.ChasingBall)
             Enter(PetState.Idle, Between(3, 8));
 
-        if (StateTime >= _duration) PickNext();
+        if (StateTime >= _duration) PickNext(i);
+        if (State == PetState.Sitting && i.OnWindowTop && !i.CanSitOnWindows)
+            Enter(PetState.Walking, Between(4, 10));
 
         switch (State)
         {
@@ -120,7 +130,7 @@ public sealed class BehaviorBrain
         }
     }
 
-    private void PickNext()
+    private void PickNext(BrainInput i)
     {
         if (State != PetState.Idle)
         {
@@ -133,7 +143,11 @@ public sealed class BehaviorBrain
             _facing = _rng.NextDouble() < 0.5 ? -1 : 1;
             Enter(PetState.Walking, Between(4, 10));
         }
-        else if (r < 0.85) Enter(PetState.Sitting, Between(10, 30));
+        else if (r < 0.85)
+        {
+            if (i.OnWindowTop && !i.CanSitOnWindows) Enter(PetState.Walking, Between(4, 10));
+            else Enter(PetState.Sitting, Between(10, 30));
+        }
         else Enter(PetState.Idle, Between(3, 8));
     }
 
