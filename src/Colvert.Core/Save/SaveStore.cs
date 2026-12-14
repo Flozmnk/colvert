@@ -72,7 +72,15 @@ public sealed class SaveStore
             data = JsonSerializer.Deserialize<SaveData>(bytes, Json);
             if (data is null || data.Needs is null) return false;
             // Migration : les champs absents d'une ancienne version gardent leur valeur par défaut.
-            data = data with { Version = SaveData.CurrentVersion, StoriesTold = data.StoriesTold ?? new() };
+            data = data with
+            {
+                Version = SaveData.CurrentVersion,
+                StoriesTold = data.StoriesTold ?? new(),
+                Collection = data.Collection ?? new(),
+                CelebratedOccasions = data.CelebratedOccasions ?? new(),
+                SizeFactor = data.SizeFactor is >= 0.5 and <= 2 ? data.SizeFactor : 1.0,
+                Volume = data.Volume is >= 0 and <= 1 ? data.Volume : 0.7,
+            };
             return true;
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)

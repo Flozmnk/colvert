@@ -148,6 +148,11 @@ public sealed class SaveMigrationTests : IDisposable
         Assert.Empty(data.StoriesTold);
         Assert.Equal(SaveData.CurrentVersion, data.Version);
         Assert.False(store.RecoveredFromCorruption);
+        Assert.Equal(1.0, data.SizeFactor);
+        Assert.Equal(0.7, data.Volume);
+        Assert.True(data.StartWithWindows);
+        Assert.False(data.TeasingOn);
+        Assert.Empty(data.Collection);
     }
 
     [Fact]
@@ -171,5 +176,54 @@ public sealed class SaveMigrationTests : IDisposable
         Assert.Equal(sulk, back.StoriesTold[3]);
         Assert.False(back.VoiceOn);
         Assert.Equal(sulk, back.SulkUntilUtc);
+    }
+}
+
+public sealed class SaveV3Tests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "colvert-v3-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    [Fact]
+    public void Roundtrip_v3_fields()
+    {
+        var store = new SaveStore(_dir);
+        store.Save(SaveData.New(DateTime.UtcNow) with
+        {
+            Collection = new Dictionary<string, int> { ["gland"] = 2 },
+            CelebratedOccasions = new List<string> { "2027-01-01:NewYear" },
+            SizeFactor = 1.25,
+            Volume = 0.4,
+            TeasingOn = true,
+            StartWithWindows = false,
+            UserBirthday = "14-03",
+            NextLetter = 2,
+        });
+        var back = store.LoadOrCreate(DateTime.UtcNow);
+        Assert.Equal(2, back.Collection["gland"]);
+        Assert.Single(back.CelebratedOccasions);
+        Assert.Equal(1.25, back.SizeFactor);
+        Assert.Equal(0.4, back.Volume);
+        Assert.True(back.TeasingOn);
+        Assert.False(back.StartWithWindows);
+        Assert.Equal("14-03", back.UserBirthday);
+        Assert.Equal(2, back.NextLetter);
+    }
+
+    [Fact]
+    public void Out_of_range_settings_are_repaired()
+    {
+        Directory.CreateDirectory(_dir);
+        var store = new SaveStore(_dir);
+        File.WriteAllText(store.SavePath, """
+        { "Version": 3, "Needs": { "Satiety": 50, "Energy": 50, "Happiness": 50, "Fun": 50 }, "SizeFactor": 40, "Volume": -3 }
+        """);
+        var data = store.LoadOrCreate(DateTime.UtcNow);
+        Assert.Equal(1.0, data.SizeFactor);
+        Assert.Equal(0.7, data.Volume);
     }
 }

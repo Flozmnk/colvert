@@ -14,10 +14,10 @@ public sealed record NeedsDto(double Satiety, double Energy, double Happiness, d
     }
 }
 
-/// <summary>Tout ce qui survit à la fermeture de l'appli. Version 1 = étape 1, 2 = étape 2 (amitié, rancune, histoires, voix).</summary>
+/// <summary>Tout ce qui survit à la fermeture de l'appli. Version 1 = étape 1, 2 = étape 2 (amitié, rancune, histoires, voix), 3 = étape 3 (vie quotidienne, réglages).</summary>
 public sealed record SaveData
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public int Version { get; init; } = CurrentVersion;
     public string? Nickname { get; init; }
@@ -34,6 +34,24 @@ public sealed record SaveData
     public bool VoiceOn { get; init; } = true;
     public DateTime? SulkUntilUtc { get; init; }
     public DateTime? LastGrudgeDecayUtc { get; init; }
+
+    // Étape 3 : vie quotidienne
+    public string? LastGreetingKey { get; init; }
+    public DateTime LastGiftUtc { get; init; } = DateTime.MinValue;
+    public DateTime LastLetterUtc { get; init; } = DateTime.MinValue;
+    public int NextLetter { get; init; }
+    /// <summary>Objets offerts par Colvert → nombre d'exemplaires.</summary>
+    public Dictionary<string, int> Collection { get; init; } = new();
+    /// <summary>Occasions déjà fêtées (« 2027-01-01:NewYear »), pour ne les fêter qu'une fois.</summary>
+    public List<string> CelebratedOccasions { get; init; } = new();
+
+    // Étape 3 : réglages
+    public double SizeFactor { get; init; } = 1.0;
+    public double Volume { get; init; } = 0.7;
+    public bool TeasingOn { get; init; }
+    public bool StartWithWindows { get; init; } = true;
+    /// <summary>Anniversaire de Flo, « jj-mm ».</summary>
+    public string? UserBirthday { get; init; }
 
     public static SaveData New(DateTime nowUtc) => new() { BirthUtc = nowUtc, LastSeenUtc = nowUtc };
 }
