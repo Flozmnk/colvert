@@ -26,6 +26,18 @@ public class SkinLoaderTests
         Assert.Equal(2, skin.Get(Pose.Front).Feet!.Count);
         Assert.NotEmpty(skin.Get(Pose.Profile).Feet!);
         Assert.Null(skin.Get(Pose.Joy).Blink);
+
+        // 16 animations × 4 directions, 6 images chacune
+        Assert.Equal(64, skin.ClipCount);
+        foreach (var clip in new[] { "joy", "sing", "sleepy", "sleepy_sit", "think", "puzzled", "laugh", "happy_tears",
+                                     "surprise", "shock", "angry", "furious", "sad", "cry", "love", "lovestruck" })
+            foreach (var dir in Enum.GetValues<Colvert.Core.Animation.ClipDirection>())
+            {
+                var c = skin.Clip(clip, dir);
+                Assert.NotNull(c);
+                Assert.Equal(6, c!.Frames.Count);
+                Assert.InRange(c.FootY, 0.6, 1.0);
+            }
         Assert.Equal(178, skin.ReferenceHeight);
     }
 }

@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Colvert.App.Skins;
 using Colvert.App.Win32;
 using Colvert.Core.Animation;
@@ -10,9 +11,13 @@ using Colvert.Core.Behavior;
 
 namespace Colvert.App;
 
-/// <summary>Tout ce qu'il faut pour dessiner une image de Colvert.</summary>
+/// <summary>Une image d'une animation des planches de Flo (clip), prête à dessiner.</summary>
+public sealed record ClipFrame(string Key, BitmapSource Image, double FootY, double Scale, bool Mirror);
+
+/// <summary>Tout ce qu'il faut pour dessiner une image de Colvert. Avec <see cref="Clip"/>, on dessine l'image du clip
+/// au lieu du pantin (pose découpée en corps, tête et pattes).</summary>
 public readonly record struct PetFrame(Pose Pose, AnimTransform Body, HeadTransform Head, LimbPose Limbs, int Facing,
-    EmoteKind Emote, double EmoteTime, double Time);
+    EmoteKind Emote, double EmoteTime, double Time, ClipFrame? Clip = null);
 
 /// <summary>
 /// La petite fenêtre transparente où vit Colvert. Elle ne prend jamais le focus, n'apparaît ni dans
@@ -30,7 +35,7 @@ public sealed class PetWindow : Window
     private readonly Skin _skin;
     private readonly Rig[] _rigs = { new(), new() };
     private int _current;
-    private Pose? _currentPose;
+    private string? _currentKey;
     private double _poseChangedAt = double.NegativeInfinity;
     private readonly EmoteLayer _emotes = new();
     private double _turn = 1;          // -1 … 1 : demi-tour animé (le sprite s'aplatit puis se retourne)
@@ -85,7 +90,7 @@ public sealed class PetWindow : Window
     public double SizeFactor { get; set; } = 1.0;
 
     /// <summary>Force le rechargement de la pose (après un changement de taille).</summary>
-    public void ResetPose() => _currentPose = null;
+    public void ResetPose() => _currentKey = null;
 
     /// <summary>Place la fenêtre pour que les pieds de Colvert soient au point (feetX, feetY), en pixels physiques.</summary>
     public void Place(double feetX, double feetY)
@@ -107,21 +112,29 @@ public sealed class PetWindow : Window
 
     public void Render(PetFrame f)
     {
-        if (f.Pose != _currentPose)
+        string key = f.Clip is { } clip ? "clip:" + clip.Key : "pose:" + f.Pose;
+        if (key != _currentKey)
         {
-            bool first = _currentPose is null;
-            _currentPose = f.Pose;
+            bool first = _currentKey is null;
+            _currentKey = key;
             _current = 1 - _current;
-            _rigs[_current].SetPose(_skin, f.Pose, SizeFactor, BoxWidth, BoxHeight - FootMargin);
+            if (f.Clip is { } c)
+                _rigs[_current].SetFrame(_skin, c, SizeFactor, BoxWidth, BoxHeight - FootMargin);
+            else
+                _rigs[_current].SetPose(_skin, f.Pose, SizeFactor, BoxWidth, BoxHeight - FootMargin);
             _poseChangedAt = first ? double.NegativeInfinity : f.Time;
+        }
+        else if (f.Clip is { } c)
+        {
+            _rigs[_current].SwapFrame(c.Image);   // image suivante du même clip : pas de fondu
         }
 
         double since = f.Time - _poseChangedAt;
         double fade = Math.Clamp(since / FadeSeconds, 0, 1);
         double pop = since < PopSeconds ? 1 + 0.06 * (1 - since / PopSeconds) : 1;
 
-        bool mirror = f.Facing > 0 && _skin.ProfileFacesLeft
-                      && f.Pose is Pose.Profile or Pose.ThreeQuarter or Pose.Walk;
+        bool mirror = f.Clip is { } cm ? cm.Mirror
+            : f.Facing > 0 && _skin.ProfileFacesLeft && f.Pose is Pose.Profile or Pose.ThreeQuarter or Pose.Walk;
         // Demi-tour : au lieu de basculer d'un coup, le sprite se rétrécit à plat puis s'ouvre dans l'autre sens.
         double frameDt = double.IsNaN(_lastRenderTime) ? 1 : Math.Clamp(f.Time - _lastRenderTime, 0, 0.1);
         _lastRenderTime = f.Time;
@@ -132,7 +145,8 @@ public sealed class PetWindow : Window
 
         var cur = _rigs[_current];
         var prev = _rigs[1 - _current];
-        cur.Apply(f.Body, f.Head, f.Limbs, turnScale, pop, fade);
+        cur.Apply(f.Body, f.Clip is null ? f.Head : HeadTransform.Identity, f.Clip is null ? f.Limbs : default,
+            turnScale, pop, fade);
         prev.Root.Opacity = 1 - fade;
         if (fade >= 1) prev.Root.Visibility = Visibility.Hidden;
 
@@ -285,6 +299,43 @@ public sealed class PetWindow : Window
 
             Root.Visibility = Visibility.Visible;
             Root.Opacity = 0;
+        }
+
+        /// <summary>Une image de clip : une seule couche (corps, tête, pattes et effets sont dessinés ensemble).</summary>
+        public void SetFrame(Skin skin, ClipFrame clip, double sizeFactor, double boxWidth, double feetY)
+        {
+            double k = DisplayHeight / skin.ReferenceHeight * clip.Scale * sizeFactor;
+            _width = clip.Image.PixelWidth * k;
+            _height = clip.Image.PixelHeight * k;
+            _body.Source = clip.Image;
+            _headOpen = null;
+            _headBlink = null;
+            _head.Source = null;
+            foreach (var f in _feet)
+            {
+                f.Source = null;
+                f.Visibility = Visibility.Collapsed;
+            }
+            foreach (var img in new[] { _body, _head })
+            {
+                img.Width = _width;
+                img.Height = _height;
+            }
+            _sprite.Width = _width;
+            _sprite.Height = _height;
+            double left = (boxWidth - _width) / 2;
+            double top = feetY - clip.FootY * _height;
+            Canvas.SetLeft(_sprite, left);
+            Canvas.SetTop(_sprite, top);
+            _sprite.RenderTransformOrigin = new Point(0.5, clip.FootY);
+            HeadTopY = top + 6 * k;
+            Root.Visibility = Visibility.Visible;
+            Root.Opacity = 0;
+        }
+
+        public void SwapFrame(ImageSource image)
+        {
+            if (!ReferenceEquals(_body.Source, image)) _body.Source = image;
         }
 
         public void Apply(AnimTransform body, HeadTransform head, LimbPose limbs, double turn, double pop, double opacity)

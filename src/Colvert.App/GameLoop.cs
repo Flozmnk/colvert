@@ -210,6 +210,8 @@ public sealed partial class GameLoop
 
     private EmoteKind _emote;
     private double _emoteSince;
+    private string? _clipKey;
+    private double _clipSince;
 
     private void OnRendering(object? sender, EventArgs e)
     {
@@ -294,6 +296,27 @@ public sealed partial class GameLoop
             anim = anim with { RotationDeg = anim.RotationDeg + Math.Clamp(_body.Vx / (60 * scale), -14, 14) };
 
         var emote = EmoteResolver.Resolve(state, pose);
+
+        // Animation image par image des planches de Flo quand il y en a une pour ce moment ;
+        // ses effets (notes, Zz, larmes…) sont dessinés dedans, donc pas d'emote ajoutée par le code.
+        ClipFrame? clipFrame = null;
+        if (ClipChooser.Choose(state, pose, mood, t, _cursor.IsNear) is { } plan && _skin.Clip(plan.Name, plan.Direction) is { } clip)
+        {
+            if (plan.Key != _clipKey)
+            {
+                _clipKey = plan.Key;
+                _clipSince = t;
+            }
+            int index = Math.Clamp(ClipTimeline.FrameAt(plan, t - _clipSince), 0, clip.Frames.Count - 1);
+            bool clipMirror = output.Facing > 0 && clip.FacesLeft && plan.Direction is ClipDirection.ThreeQuarter or ClipDirection.Profile;
+            clipFrame = new ClipFrame(plan.Key, clip.Frames[index], clip.FootY, clip.Scale, clipMirror);
+            emote = EmoteKind.None;
+        }
+        else
+        {
+            _clipKey = null;
+        }
+
         if (emote != _emote)
         {
             _emote = emote;
@@ -301,7 +324,7 @@ public sealed partial class GameLoop
         }
 
         _pet.Place(_body.X, _body.Y);
-        _pet.Render(new PetFrame(pose, anim, head, limbs, output.Facing, emote, t - _emoteSince, t));
+        _pet.Render(new PetFrame(pose, anim, head, limbs, output.Facing, emote, t - _emoteSince, t, clipFrame));
         _speech.Tick();
     }
 

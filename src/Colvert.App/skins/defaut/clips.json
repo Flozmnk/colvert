@@ -1,0 +1,852 @@
+{
+ "clips": {
+  "joy": {
+   "scale": 1.432,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/joy_front_0.png",
+      "clips/joy_front_1.png",
+      "clips/joy_front_2.png",
+      "clips/joy_front_3.png",
+      "clips/joy_front_4.png",
+      "clips/joy_front_5.png"
+     ],
+     "footY": 0.952,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/joy_three_quarter_0.png",
+      "clips/joy_three_quarter_1.png",
+      "clips/joy_three_quarter_2.png",
+      "clips/joy_three_quarter_3.png",
+      "clips/joy_three_quarter_4.png",
+      "clips/joy_three_quarter_5.png"
+     ],
+     "footY": 0.952,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/joy_profile_0.png",
+      "clips/joy_profile_1.png",
+      "clips/joy_profile_2.png",
+      "clips/joy_profile_3.png",
+      "clips/joy_profile_4.png",
+      "clips/joy_profile_5.png"
+     ],
+     "footY": 0.96,
+     "facesLeft": true
+    },
+    "back": {
+     "frames": [
+      "clips/joy_back_0.png",
+      "clips/joy_back_1.png",
+      "clips/joy_back_2.png",
+      "clips/joy_back_3.png",
+      "clips/joy_back_4.png",
+      "clips/joy_back_5.png"
+     ],
+     "footY": 0.959,
+     "facesLeft": false
+    }
+   }
+  },
+  "sing": {
+   "scale": 1.432,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/sing_front_0.png",
+      "clips/sing_front_1.png",
+      "clips/sing_front_2.png",
+      "clips/sing_front_3.png",
+      "clips/sing_front_4.png",
+      "clips/sing_front_5.png"
+     ],
+     "footY": 0.953,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/sing_three_quarter_0.png",
+      "clips/sing_three_quarter_1.png",
+      "clips/sing_three_quarter_2.png",
+      "clips/sing_three_quarter_3.png",
+      "clips/sing_three_quarter_4.png",
+      "clips/sing_three_quarter_5.png"
+     ],
+     "footY": 0.952,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/sing_profile_0.png",
+      "clips/sing_profile_1.png",
+      "clips/sing_profile_2.png",
+      "clips/sing_profile_3.png",
+      "clips/sing_profile_4.png",
+      "clips/sing_profile_5.png"
+     ],
+     "footY": 0.976,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/sing_back_0.png",
+      "clips/sing_back_1.png",
+      "clips/sing_back_2.png",
+      "clips/sing_back_3.png",
+      "clips/sing_back_4.png",
+      "clips/sing_back_5.png"
+     ],
+     "footY": 0.969,
+     "facesLeft": false
+    }
+   }
+  },
+  "sleepy": {
+   "scale": 1.47,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/sleepy_front_0.png",
+      "clips/sleepy_front_1.png",
+      "clips/sleepy_front_2.png",
+      "clips/sleepy_front_3.png",
+      "clips/sleepy_front_4.png",
+      "clips/sleepy_front_5.png"
+     ],
+     "footY": 0.824,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/sleepy_three_quarter_0.png",
+      "clips/sleepy_three_quarter_1.png",
+      "clips/sleepy_three_quarter_2.png",
+      "clips/sleepy_three_quarter_3.png",
+      "clips/sleepy_three_quarter_4.png",
+      "clips/sleepy_three_quarter_5.png"
+     ],
+     "footY": 0.962,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/sleepy_profile_0.png",
+      "clips/sleepy_profile_1.png",
+      "clips/sleepy_profile_2.png",
+      "clips/sleepy_profile_3.png",
+      "clips/sleepy_profile_4.png",
+      "clips/sleepy_profile_5.png"
+     ],
+     "footY": 1.0,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/sleepy_back_0.png",
+      "clips/sleepy_back_1.png",
+      "clips/sleepy_back_2.png",
+      "clips/sleepy_back_3.png",
+      "clips/sleepy_back_4.png",
+      "clips/sleepy_back_5.png"
+     ],
+     "footY": 0.721,
+     "facesLeft": false
+    }
+   }
+  },
+  "sleepy_sit": {
+   "scale": 1.47,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/sleepy_sit_front_0.png",
+      "clips/sleepy_sit_front_1.png",
+      "clips/sleepy_sit_front_2.png",
+      "clips/sleepy_sit_front_3.png",
+      "clips/sleepy_sit_front_4.png",
+      "clips/sleepy_sit_front_5.png"
+     ],
+     "footY": 1.0,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/sleepy_sit_three_quarter_0.png",
+      "clips/sleepy_sit_three_quarter_1.png",
+      "clips/sleepy_sit_three_quarter_2.png",
+      "clips/sleepy_sit_three_quarter_3.png",
+      "clips/sleepy_sit_three_quarter_4.png",
+      "clips/sleepy_sit_three_quarter_5.png"
+     ],
+     "footY": 0.971,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/sleepy_sit_profile_0.png",
+      "clips/sleepy_sit_profile_1.png",
+      "clips/sleepy_sit_profile_2.png",
+      "clips/sleepy_sit_profile_3.png",
+      "clips/sleepy_sit_profile_4.png",
+      "clips/sleepy_sit_profile_5.png"
+     ],
+     "footY": 0.941,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/sleepy_sit_back_0.png",
+      "clips/sleepy_sit_back_1.png",
+      "clips/sleepy_sit_back_2.png",
+      "clips/sleepy_sit_back_3.png",
+      "clips/sleepy_sit_back_4.png",
+      "clips/sleepy_sit_back_5.png"
+     ],
+     "footY": 0.897,
+     "facesLeft": false
+    }
+   }
+  },
+  "think": {
+   "scale": 1.536,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/think_front_0.png",
+      "clips/think_front_1.png",
+      "clips/think_front_2.png",
+      "clips/think_front_3.png",
+      "clips/think_front_4.png",
+      "clips/think_front_5.png"
+     ],
+     "footY": 0.955,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/think_three_quarter_0.png",
+      "clips/think_three_quarter_1.png",
+      "clips/think_three_quarter_2.png",
+      "clips/think_three_quarter_3.png",
+      "clips/think_three_quarter_4.png",
+      "clips/think_three_quarter_5.png"
+     ],
+     "footY": 0.961,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/think_profile_0.png",
+      "clips/think_profile_1.png",
+      "clips/think_profile_2.png",
+      "clips/think_profile_3.png",
+      "clips/think_profile_4.png",
+      "clips/think_profile_5.png"
+     ],
+     "footY": 0.96,
+     "facesLeft": true
+    },
+    "back": {
+     "frames": [
+      "clips/think_back_0.png",
+      "clips/think_back_1.png",
+      "clips/think_back_2.png",
+      "clips/think_back_3.png",
+      "clips/think_back_4.png",
+      "clips/think_back_5.png"
+     ],
+     "footY": 0.96,
+     "facesLeft": false
+    }
+   }
+  },
+  "puzzled": {
+   "scale": 1.536,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/puzzled_front_0.png",
+      "clips/puzzled_front_1.png",
+      "clips/puzzled_front_2.png",
+      "clips/puzzled_front_3.png",
+      "clips/puzzled_front_4.png",
+      "clips/puzzled_front_5.png"
+     ],
+     "footY": 0.969,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/puzzled_three_quarter_0.png",
+      "clips/puzzled_three_quarter_1.png",
+      "clips/puzzled_three_quarter_2.png",
+      "clips/puzzled_three_quarter_3.png",
+      "clips/puzzled_three_quarter_4.png",
+      "clips/puzzled_three_quarter_5.png"
+     ],
+     "footY": 0.969,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/puzzled_profile_0.png",
+      "clips/puzzled_profile_1.png",
+      "clips/puzzled_profile_2.png",
+      "clips/puzzled_profile_3.png",
+      "clips/puzzled_profile_4.png",
+      "clips/puzzled_profile_5.png"
+     ],
+     "footY": 0.966,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/puzzled_back_0.png",
+      "clips/puzzled_back_1.png",
+      "clips/puzzled_back_2.png",
+      "clips/puzzled_back_3.png",
+      "clips/puzzled_back_4.png",
+      "clips/puzzled_back_5.png"
+     ],
+     "footY": 0.969,
+     "facesLeft": false
+    }
+   }
+  },
+  "laugh": {
+   "scale": 1.432,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/laugh_front_0.png",
+      "clips/laugh_front_1.png",
+      "clips/laugh_front_2.png",
+      "clips/laugh_front_3.png",
+      "clips/laugh_front_4.png",
+      "clips/laugh_front_5.png"
+     ],
+     "footY": 0.963,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/laugh_three_quarter_0.png",
+      "clips/laugh_three_quarter_1.png",
+      "clips/laugh_three_quarter_2.png",
+      "clips/laugh_three_quarter_3.png",
+      "clips/laugh_three_quarter_4.png",
+      "clips/laugh_three_quarter_5.png"
+     ],
+     "footY": 0.971,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/laugh_profile_0.png",
+      "clips/laugh_profile_1.png",
+      "clips/laugh_profile_2.png",
+      "clips/laugh_profile_3.png",
+      "clips/laugh_profile_4.png",
+      "clips/laugh_profile_5.png"
+     ],
+     "footY": 0.964,
+     "facesLeft": true
+    },
+    "back": {
+     "frames": [
+      "clips/laugh_back_0.png",
+      "clips/laugh_back_1.png",
+      "clips/laugh_back_2.png",
+      "clips/laugh_back_3.png",
+      "clips/laugh_back_4.png",
+      "clips/laugh_back_5.png"
+     ],
+     "footY": 0.956,
+     "facesLeft": false
+    }
+   }
+  },
+  "happy_tears": {
+   "scale": 1.432,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/happy_tears_front_0.png",
+      "clips/happy_tears_front_1.png",
+      "clips/happy_tears_front_2.png",
+      "clips/happy_tears_front_3.png",
+      "clips/happy_tears_front_4.png",
+      "clips/happy_tears_front_5.png"
+     ],
+     "footY": 0.964,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/happy_tears_three_quarter_0.png",
+      "clips/happy_tears_three_quarter_1.png",
+      "clips/happy_tears_three_quarter_2.png",
+      "clips/happy_tears_three_quarter_3.png",
+      "clips/happy_tears_three_quarter_4.png",
+      "clips/happy_tears_three_quarter_5.png"
+     ],
+     "footY": 0.971,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/happy_tears_profile_0.png",
+      "clips/happy_tears_profile_1.png",
+      "clips/happy_tears_profile_2.png",
+      "clips/happy_tears_profile_3.png",
+      "clips/happy_tears_profile_4.png",
+      "clips/happy_tears_profile_5.png"
+     ],
+     "footY": 0.978,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/happy_tears_back_0.png",
+      "clips/happy_tears_back_1.png",
+      "clips/happy_tears_back_2.png",
+      "clips/happy_tears_back_3.png",
+      "clips/happy_tears_back_4.png",
+      "clips/happy_tears_back_5.png"
+     ],
+     "footY": 0.97,
+     "facesLeft": false
+    }
+   }
+  },
+  "surprise": {
+   "scale": 1.496,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/surprise_front_0.png",
+      "clips/surprise_front_1.png",
+      "clips/surprise_front_2.png",
+      "clips/surprise_front_3.png",
+      "clips/surprise_front_4.png",
+      "clips/surprise_front_5.png"
+     ],
+     "footY": 0.964,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/surprise_three_quarter_0.png",
+      "clips/surprise_three_quarter_1.png",
+      "clips/surprise_three_quarter_2.png",
+      "clips/surprise_three_quarter_3.png",
+      "clips/surprise_three_quarter_4.png",
+      "clips/surprise_three_quarter_5.png"
+     ],
+     "footY": 0.953,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/surprise_profile_0.png",
+      "clips/surprise_profile_1.png",
+      "clips/surprise_profile_2.png",
+      "clips/surprise_profile_3.png",
+      "clips/surprise_profile_4.png",
+      "clips/surprise_profile_5.png"
+     ],
+     "footY": 0.95,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/surprise_back_0.png",
+      "clips/surprise_back_1.png",
+      "clips/surprise_back_2.png",
+      "clips/surprise_back_3.png",
+      "clips/surprise_back_4.png",
+      "clips/surprise_back_5.png"
+     ],
+     "footY": 0.963,
+     "facesLeft": false
+    }
+   }
+  },
+  "shock": {
+   "scale": 1.496,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/shock_front_0.png",
+      "clips/shock_front_1.png",
+      "clips/shock_front_2.png",
+      "clips/shock_front_3.png",
+      "clips/shock_front_4.png",
+      "clips/shock_front_5.png"
+     ],
+     "footY": 0.938,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/shock_three_quarter_0.png",
+      "clips/shock_three_quarter_1.png",
+      "clips/shock_three_quarter_2.png",
+      "clips/shock_three_quarter_3.png",
+      "clips/shock_three_quarter_4.png",
+      "clips/shock_three_quarter_5.png"
+     ],
+     "footY": 0.96,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/shock_profile_0.png",
+      "clips/shock_profile_1.png",
+      "clips/shock_profile_2.png",
+      "clips/shock_profile_3.png",
+      "clips/shock_profile_4.png",
+      "clips/shock_profile_5.png"
+     ],
+     "footY": 0.949,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/shock_back_0.png",
+      "clips/shock_back_1.png",
+      "clips/shock_back_2.png",
+      "clips/shock_back_3.png",
+      "clips/shock_back_4.png",
+      "clips/shock_back_5.png"
+     ],
+     "footY": 0.956,
+     "facesLeft": false
+    }
+   }
+  },
+  "angry": {
+   "scale": 1.509,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/angry_front_0.png",
+      "clips/angry_front_1.png",
+      "clips/angry_front_2.png",
+      "clips/angry_front_3.png",
+      "clips/angry_front_4.png",
+      "clips/angry_front_5.png"
+     ],
+     "footY": 0.955,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/angry_three_quarter_0.png",
+      "clips/angry_three_quarter_1.png",
+      "clips/angry_three_quarter_2.png",
+      "clips/angry_three_quarter_3.png",
+      "clips/angry_three_quarter_4.png",
+      "clips/angry_three_quarter_5.png"
+     ],
+     "footY": 0.961,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/angry_profile_0.png",
+      "clips/angry_profile_1.png",
+      "clips/angry_profile_2.png",
+      "clips/angry_profile_3.png",
+      "clips/angry_profile_4.png",
+      "clips/angry_profile_5.png"
+     ],
+     "footY": 0.955,
+     "facesLeft": true
+    },
+    "back": {
+     "frames": [
+      "clips/angry_back_0.png",
+      "clips/angry_back_1.png",
+      "clips/angry_back_2.png",
+      "clips/angry_back_3.png",
+      "clips/angry_back_4.png",
+      "clips/angry_back_5.png"
+     ],
+     "footY": 0.955,
+     "facesLeft": false
+    }
+   }
+  },
+  "furious": {
+   "scale": 1.509,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/furious_front_0.png",
+      "clips/furious_front_1.png",
+      "clips/furious_front_2.png",
+      "clips/furious_front_3.png",
+      "clips/furious_front_4.png",
+      "clips/furious_front_5.png"
+     ],
+     "footY": 0.963,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/furious_three_quarter_0.png",
+      "clips/furious_three_quarter_1.png",
+      "clips/furious_three_quarter_2.png",
+      "clips/furious_three_quarter_3.png",
+      "clips/furious_three_quarter_4.png",
+      "clips/furious_three_quarter_5.png"
+     ],
+     "footY": 0.95,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/furious_profile_0.png",
+      "clips/furious_profile_1.png",
+      "clips/furious_profile_2.png",
+      "clips/furious_profile_3.png",
+      "clips/furious_profile_4.png",
+      "clips/furious_profile_5.png"
+     ],
+     "footY": 0.962,
+     "facesLeft": true
+    },
+    "back": {
+     "frames": [
+      "clips/furious_back_0.png",
+      "clips/furious_back_1.png",
+      "clips/furious_back_2.png",
+      "clips/furious_back_3.png",
+      "clips/furious_back_4.png",
+      "clips/furious_back_5.png"
+     ],
+     "footY": 0.97,
+     "facesLeft": false
+    }
+   }
+  },
+  "sad": {
+   "scale": 1.42,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/sad_front_0.png",
+      "clips/sad_front_1.png",
+      "clips/sad_front_2.png",
+      "clips/sad_front_3.png",
+      "clips/sad_front_4.png",
+      "clips/sad_front_5.png"
+     ],
+     "footY": 0.953,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/sad_three_quarter_0.png",
+      "clips/sad_three_quarter_1.png",
+      "clips/sad_three_quarter_2.png",
+      "clips/sad_three_quarter_3.png",
+      "clips/sad_three_quarter_4.png",
+      "clips/sad_three_quarter_5.png"
+     ],
+     "footY": 0.953,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/sad_profile_0.png",
+      "clips/sad_profile_1.png",
+      "clips/sad_profile_2.png",
+      "clips/sad_profile_3.png",
+      "clips/sad_profile_4.png",
+      "clips/sad_profile_5.png"
+     ],
+     "footY": 0.96,
+     "facesLeft": true
+    },
+    "back": {
+     "frames": [
+      "clips/sad_back_0.png",
+      "clips/sad_back_1.png",
+      "clips/sad_back_2.png",
+      "clips/sad_back_3.png",
+      "clips/sad_back_4.png",
+      "clips/sad_back_5.png"
+     ],
+     "footY": 0.951,
+     "facesLeft": false
+    }
+   }
+  },
+  "cry": {
+   "scale": 1.42,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/cry_front_0.png",
+      "clips/cry_front_1.png",
+      "clips/cry_front_2.png",
+      "clips/cry_front_3.png",
+      "clips/cry_front_4.png",
+      "clips/cry_front_5.png"
+     ],
+     "footY": 0.948,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/cry_three_quarter_0.png",
+      "clips/cry_three_quarter_1.png",
+      "clips/cry_three_quarter_2.png",
+      "clips/cry_three_quarter_3.png",
+      "clips/cry_three_quarter_4.png",
+      "clips/cry_three_quarter_5.png"
+     ],
+     "footY": 0.952,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/cry_profile_0.png",
+      "clips/cry_profile_1.png",
+      "clips/cry_profile_2.png",
+      "clips/cry_profile_3.png",
+      "clips/cry_profile_4.png",
+      "clips/cry_profile_5.png"
+     ],
+     "footY": 0.968,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/cry_back_0.png",
+      "clips/cry_back_1.png",
+      "clips/cry_back_2.png",
+      "clips/cry_back_3.png",
+      "clips/cry_back_4.png",
+      "clips/cry_back_5.png"
+     ],
+     "footY": 0.951,
+     "facesLeft": false
+    }
+   }
+  },
+  "love": {
+   "scale": 1.536,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/love_front_0.png",
+      "clips/love_front_1.png",
+      "clips/love_front_2.png",
+      "clips/love_front_3.png",
+      "clips/love_front_4.png",
+      "clips/love_front_5.png"
+     ],
+     "footY": 0.952,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/love_three_quarter_0.png",
+      "clips/love_three_quarter_1.png",
+      "clips/love_three_quarter_2.png",
+      "clips/love_three_quarter_3.png",
+      "clips/love_three_quarter_4.png",
+      "clips/love_three_quarter_5.png"
+     ],
+     "footY": 0.962,
+     "facesLeft": false
+    },
+    "profile": {
+     "frames": [
+      "clips/love_profile_0.png",
+      "clips/love_profile_1.png",
+      "clips/love_profile_2.png",
+      "clips/love_profile_3.png",
+      "clips/love_profile_4.png",
+      "clips/love_profile_5.png"
+     ],
+     "footY": 0.954,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/love_back_0.png",
+      "clips/love_back_1.png",
+      "clips/love_back_2.png",
+      "clips/love_back_3.png",
+      "clips/love_back_4.png",
+      "clips/love_back_5.png"
+     ],
+     "footY": 0.962,
+     "facesLeft": false
+    }
+   }
+  },
+  "lovestruck": {
+   "scale": 1.536,
+   "directions": {
+    "front": {
+     "frames": [
+      "clips/lovestruck_front_0.png",
+      "clips/lovestruck_front_1.png",
+      "clips/lovestruck_front_2.png",
+      "clips/lovestruck_front_3.png",
+      "clips/lovestruck_front_4.png",
+      "clips/lovestruck_front_5.png"
+     ],
+     "footY": 0.961,
+     "facesLeft": false
+    },
+    "three_quarter": {
+     "frames": [
+      "clips/lovestruck_three_quarter_0.png",
+      "clips/lovestruck_three_quarter_1.png",
+      "clips/lovestruck_three_quarter_2.png",
+      "clips/lovestruck_three_quarter_3.png",
+      "clips/lovestruck_three_quarter_4.png",
+      "clips/lovestruck_three_quarter_5.png"
+     ],
+     "footY": 0.961,
+     "facesLeft": true
+    },
+    "profile": {
+     "frames": [
+      "clips/lovestruck_profile_0.png",
+      "clips/lovestruck_profile_1.png",
+      "clips/lovestruck_profile_2.png",
+      "clips/lovestruck_profile_3.png",
+      "clips/lovestruck_profile_4.png",
+      "clips/lovestruck_profile_5.png"
+     ],
+     "footY": 0.962,
+     "facesLeft": false
+    },
+    "back": {
+     "frames": [
+      "clips/lovestruck_back_0.png",
+      "clips/lovestruck_back_1.png",
+      "clips/lovestruck_back_2.png",
+      "clips/lovestruck_back_3.png",
+      "clips/lovestruck_back_4.png",
+      "clips/lovestruck_back_5.png"
+     ],
+     "footY": 0.969,
+     "facesLeft": false
+    }
+   }
+  }
+ }
+}

@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media.Imaging;
+using Colvert.Core.Animation;
 using Colvert.Core.Behavior;
 
 namespace Colvert.App.Skins;
@@ -18,13 +19,19 @@ public sealed record SkinPose(IReadOnlyList<BitmapSource> Frames, double FootY, 
     public bool HasLayers => Body is not null && Head is not null;
 }
 
+/// <summary>Une rangée d'une planche d'animation : 6 images dans une direction.</summary>
+public sealed record SkinClip(IReadOnlyList<BitmapSource> Frames, double FootY, bool FacesLeft, double Scale);
+
 /// <summary>Un look de Colvert : une image (ou plusieurs) par pose, décrites par skin.json.</summary>
 public sealed class Skin
 {
     private readonly IReadOnlyDictionary<Pose, SkinPose> _poses;
+    private readonly IReadOnlyDictionary<(string, ClipDirection), SkinClip> _clips;
 
-    public Skin(string name, bool profileFacesLeft, int referenceHeight, IReadOnlyDictionary<Pose, SkinPose> poses)
+    public Skin(string name, bool profileFacesLeft, int referenceHeight, IReadOnlyDictionary<Pose, SkinPose> poses,
+        IReadOnlyDictionary<(string, ClipDirection), SkinClip>? clips = null)
     {
+        _clips = clips ?? new Dictionary<(string, ClipDirection), SkinClip>();
         Name = name;
         ProfileFacesLeft = profileFacesLeft;
         ReferenceHeight = referenceHeight;
@@ -38,6 +45,13 @@ public sealed class Skin
     public IEnumerable<Pose> Poses => _poses.Keys;
 
     public SkinPose Get(Pose p) => _poses.TryGetValue(p, out var sp) ? sp : _poses[Pose.Front];
+
+    public int ClipCount => _clips.Count;
+
+    /// <summary>La rangée demandée, ou à défaut la vue de face de ce clip, ou null s'il n'existe pas.</summary>
+    public SkinClip? Clip(string name, ClipDirection direction) =>
+        _clips.TryGetValue((name, direction), out var c) ? c
+        : _clips.TryGetValue((name, ClipDirection.Front), out var front) ? front : null;
 }
 
 public static class SkinLoader
@@ -83,7 +97,42 @@ public static class SkinLoader
             poses[pose] = new SkinPose(frames, footY, scale, body, head, neckY, pivotX, blink, feet);
         }
         if (!poses.ContainsKey(Pose.Front)) throw new InvalidDataException("le skin doit contenir la pose Front");
-        return new Skin(name, facesLeft, reference, poses);
+        return new Skin(name, facesLeft, reference, poses, LoadClips(name));
+    }
+
+    private static readonly Dictionary<string, ClipDirection> DirectionNames = new()
+    {
+        ["front"] = ClipDirection.Front,
+        ["three_quarter"] = ClipDirection.ThreeQuarter,
+        ["profile"] = ClipDirection.Profile,
+        ["back"] = ClipDirection.Back,
+    };
+
+    /// <summary>Les animations image par image (planches de Flo), décrites par clips.json. Facultatives.</summary>
+    private static Dictionary<(string, ClipDirection), SkinClip> LoadClips(string name)
+    {
+        var result = new Dictionary<(string, ClipDirection), SkinClip>();
+        System.Windows.Resources.StreamResourceInfo? info;
+        try { info = Application.GetResourceStream(Pack($"skins/{name}/clips.json")); }
+        catch (IOException) { return result; }
+        if (info is null) return result;
+
+        using var stream = info.Stream;
+        using var doc = JsonDocument.Parse(stream);
+        foreach (var clip in doc.RootElement.GetProperty("clips").EnumerateObject())
+        {
+            double scale = clip.Value.GetProperty("scale").GetDouble();
+            foreach (var dir in clip.Value.GetProperty("directions").EnumerateObject())
+            {
+                if (!DirectionNames.TryGetValue(dir.Name, out var direction)) continue;
+                var frames = dir.Value.GetProperty("frames").EnumerateArray()
+                    .Select(f => LoadBitmap($"skins/{name}/{f.GetString()}"))
+                    .ToList();
+                result[(clip.Name, direction)] = new SkinClip(frames, dir.Value.GetProperty("footY").GetDouble(),
+                    dir.Value.GetProperty("facesLeft").GetBoolean(), scale);
+            }
+        }
+        return result;
     }
 
     private static BitmapSource LoadBitmap(string path)
