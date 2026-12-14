@@ -292,3 +292,21 @@ Deux projets C# et un projet de tests :
 - Le mode taquin (pousser doucement les fenêtres) est débloqué au niveau 7 mais **désactivé par défaut** : Flo l'active s'il en a envie.
 - Ne pas déranger : Ctrl+Alt+C. Lancement au démarrage activé par défaut.
 - Quand l'appli est fermée, le temps compte à 25 %, plafonné à 48 h ; les jauges ne descendent jamais sous 10.
+
+## 14. Additif (14 décembre, après l'étape 2) — fluidité et étape 3
+
+À la demande de Flo (« le perso n'est pas fluide », s'inspirer de l'esprit des emotes de *Wild World*, même direction artistique) :
+- Rendu synchronisé à l'écran (`CompositionTarget.Rendering`), au lieu d'une horloge à 30 i/s.
+- Chaque pose est découpée au cou en deux calques (corps / tête). `HeadAnimator` anime la tête : retard sur le corps, hochement à chaque syllabe, inclinaison vers le curseur.
+- Fondu de 0,12 s et petit « pop » entre deux poses.
+- Les emotes figées de la planche sont retirées ; `EmoteAnimator` anime des emotes vectorielles originales.
+- Pistes pour des images supplémentaires : `docs/images-a-dessiner.md`.
+
+Étape 3 livrée en une fois (Flo absent, choix de Claude notés au journal) :
+- saluts par période ; sommeil de minuit à 7 h ; réveil grognon (état `Grumpy`) ;
+- danse sur la musique (niveau 5) ;
+- cadeaux (niveau 4, au plus un toutes les 20 h, collection dans la fiche) ;
+- lettres (niveau 6, au plus une tous les 3 jours, 8 lettres) ;
+- anniversaires, nouvel an, hiver ;
+- mode taquin (niveau 7, désactivé par défaut, 20 px par poussée, 40 px au maximum, toutes les 10 min) ;
+- réglages ; lancement au démarrage activé par défaut.

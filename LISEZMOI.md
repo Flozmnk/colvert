@@ -22,6 +22,7 @@ Colvert tombe du haut de l'écran. Une petite icône de canard apparaît près d
   - **Fiche de Colvert** : ses jauges et vos cœurs d'amitié (aussi en double-cliquant sur l'icône près de l'horloge).
   - **Au coin !** : pour le punir quand il exagère (il boudera ensuite…).
   - **Voix de Colvert** : coupe ou remet son babillage.
+  - **Réglages…** : ton surnom, ton anniversaire, la taille de Colvert, le volume, le mode taquin, le lancement avec Windows.
   - **Ne pas déranger** : il disparaît. Raccourci : **Ctrl+Alt+C**.
   - **Quitter**.
 
@@ -72,3 +73,17 @@ Pour repartir de zéro (voir le premier lancement) : quitte Colvert et supprime 
 - [ ] L'attraper pendant qu'il t'embête fait apparaître le coin en bas à droite ; le lâcher dedans le punit (dos tourné, « … »).
 - [ ] Après le coin, il boude ; un câlin ou un cookie et il pardonne.
 - [ ] « Voix de Colvert » dans le menu coupe le son.
+
+## Checklist de test — étape 3 « La vie » et animations
+
+- [ ] Il bouge de façon nettement plus fluide ; sa tête bouge un peu toute seule (elle suit ta souris, hoche quand il parle).
+- [ ] Les changements de pose se font en douceur.
+- [ ] Des emotes animées apparaissent : étoiles (joyeux), cœurs (caresse), Z (sommeil), « ! » (surpris), « ? » (il réfléchit), nuage gris et goutte (il boude).
+- [ ] Il te dit bonjour selon le moment de la journée (matin, midi, après-midi, soir).
+- [ ] Après minuit il dort ; si tu le réveilles, il est grognon (visage rouge) puis se rendort.
+- [ ] À partir de 5 cœurs : il danse quand tu écoutes de la musique (Spotify, YouTube…).
+- [ ] À partir de 4 cœurs : de temps en temps il pose un petit paquet cadeau ; clique dessus pour l'ouvrir. Les trésors apparaissent dans sa fiche.
+- [ ] À partir de 6 cœurs : il t'écrit parfois une lettre (clic pour la ranger).
+- [ ] Réglages : ton anniversaire (il le fête), la taille (petit / moyen / grand), le volume.
+- [ ] Mode taquin (désactivé par défaut, 7 cœurs) : quand il est collé à ta fenêtre, il la pousse un peu.
+- [ ] Colvert se lance tout seul à l'ouverture de Windows (désactivable dans les réglages).
