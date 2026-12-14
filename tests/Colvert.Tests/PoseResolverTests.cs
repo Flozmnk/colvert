@@ -14,7 +14,7 @@ public class PoseResolverTests
     [InlineData(PetState.Held, Pose.Surprised)]
     [InlineData(PetState.Sulking, Pose.Sad)]
     [InlineData(PetState.Eating, Pose.Joy)]
-    [InlineData(PetState.Sitting, Pose.Front)]
+    [InlineData(PetState.Sitting, Pose.Sit)]
     public void State_poses(PetState state, Pose expected) =>
         Assert.Equal(expected, PoseResolver.Resolve(state, Mood.Neutral, cursorNear: false, t: 0));
 
@@ -36,6 +36,7 @@ public class PoseResolverTests
         Assert.Equal(Pose.Front, PoseResolver.Resolve(PetState.Idle, Mood.Neutral, false, 3));
         Assert.Equal(Pose.Think, PoseResolver.Resolve(PetState.Idle, Mood.Neutral, false, 17));
         Assert.Equal(Pose.Front, PoseResolver.Resolve(PetState.Idle, Mood.Neutral, false, 23));
+        Assert.Equal(Pose.ThreeQuarter, PoseResolver.Resolve(PetState.Idle, Mood.Neutral, false, 11));
     }
 }
 

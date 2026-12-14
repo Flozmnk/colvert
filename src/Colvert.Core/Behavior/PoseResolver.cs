@@ -3,7 +3,8 @@ using Colvert.Core.Emotion;
 namespace Colvert.Core.Behavior;
 
 /// <summary>Les 14 poses de la planche de Flo. Les noms sont les clés de skin.json.</summary>
-public enum Pose { Front, Profile, Back, ThreeQuarter, Joy, Angry, Love, Sad, Surprised, Laugh, Walk, Wave, Sleep, Think }
+/// <remarks>Sit (assis, yeux ouverts) est fabriquée par tools/enrich_sprites.py à partir de Front et Sleep.</remarks>
+public enum Pose { Front, Profile, Back, ThreeQuarter, Joy, Angry, Love, Sad, Surprised, Laugh, Walk, Wave, Sleep, Think, Sit }
 
 public static class PoseResolver
 {
@@ -23,7 +24,7 @@ public static class PoseResolver
             case PetState.Petted: return Pose.Love;
             case PetState.Sulking: return Pose.Sad;
             case PetState.Eating: return Pose.Joy;
-            case PetState.Sitting: return Pose.Front;
+            case PetState.Sitting: return Pose.Sit;
             case PetState.Cornered: return Pose.Back;
             case PetState.Waving: return Pose.Wave;
             case PetState.Jumping: return Pose.Joy;
@@ -44,7 +45,7 @@ public static class PoseResolver
             Mood.Happy => cycle < 6 ? Pose.Joy : cycle < 8 ? Pose.Laugh : Pose.Front,
             Mood.Hungry or Mood.Sad => Pose.Sad,
             Mood.Bored or Mood.Sleepy => Pose.Think,
-            _ => cycle >= 16 ? Pose.Think : Pose.Front,
+            _ => cycle >= 16 ? Pose.Think : cycle >= 10 && cycle < 12 ? Pose.ThreeQuarter : Pose.Front,   // il regarde autour de lui
         };
     }
 

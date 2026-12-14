@@ -8,8 +8,12 @@ namespace Colvert.App.Skins;
 
 /// <param name="Body">Calque corps (même taille que l'image entière), ou null si la pose n'est pas découpée.</param>
 /// <param name="Head">Calque tête, animé séparément autour du cou (PivotX, NeckY en fractions de l'image).</param>
+/// <summary>Une patte découpée (image de la taille de la pose) et son point d'attache, en fractions.</summary>
+public sealed record SkinFoot(BitmapSource Image, double PivotX, double PivotY);
+
 public sealed record SkinPose(IReadOnlyList<BitmapSource> Frames, double FootY, double Scale,
-    BitmapSource? Body = null, BitmapSource? Head = null, double NeckY = 0.57, double PivotX = 0.5)
+    BitmapSource? Body = null, BitmapSource? Head = null, double NeckY = 0.57, double PivotX = 0.5,
+    BitmapSource? Blink = null, IReadOnlyList<SkinFoot>? Feet = null)
 {
     public bool HasLayers => Body is not null && Head is not null;
 }
@@ -70,7 +74,13 @@ public static class SkinLoader
             BitmapSource? head = prop.Value.TryGetProperty("head", out var hd) ? LoadBitmap($"skins/{name}/{hd.GetString()}") : null;
             double neckY = prop.Value.TryGetProperty("neckY", out var ny) ? ny.GetDouble() : 0.57;
             double pivotX = prop.Value.TryGetProperty("pivotX", out var px) ? px.GetDouble() : 0.5;
-            poses[pose] = new SkinPose(frames, footY, scale, body, head, neckY, pivotX);
+            BitmapSource? blink = prop.Value.TryGetProperty("blink", out var bl) ? LoadBitmap($"skins/{name}/{bl.GetString()}") : null;
+            var feet = new List<SkinFoot>();
+            if (prop.Value.TryGetProperty("feet", out var fts))
+                foreach (var f in fts.EnumerateArray())
+                    feet.Add(new SkinFoot(LoadBitmap($"skins/{name}/{f.GetProperty("file").GetString()}"),
+                        f.GetProperty("pivotX").GetDouble(), f.GetProperty("pivotY").GetDouble()));
+            poses[pose] = new SkinPose(frames, footY, scale, body, head, neckY, pivotX, blink, feet);
         }
         if (!poses.ContainsKey(Pose.Front)) throw new InvalidDataException("le skin doit contenir la pose Front");
         return new Skin(name, facesLeft, reference, poses);

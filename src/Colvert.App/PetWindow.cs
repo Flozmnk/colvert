@@ -11,7 +11,7 @@ using Colvert.Core.Behavior;
 namespace Colvert.App;
 
 /// <summary>Tout ce qu'il faut pour dessiner une image de Colvert.</summary>
-public readonly record struct PetFrame(Pose Pose, AnimTransform Body, HeadTransform Head, int Facing,
+public readonly record struct PetFrame(Pose Pose, AnimTransform Body, HeadTransform Head, LimbPose Limbs, int Facing,
     EmoteKind Emote, double EmoteTime, double Time);
 
 /// <summary>
@@ -25,7 +25,7 @@ public sealed class PetWindow : Window
     public const double DisplayHeight = 110;   // DIP, pour l'image de référence (vue de face)
     private const double BoxWidth = 240, BoxHeight = 230, FootMargin = 8;
     private const double DragThreshold = 6;    // DIP
-    private const double FadeSeconds = 0.12, PopSeconds = 0.16;
+    private const double FadeSeconds = 0.12, PopSeconds = 0.16, TurnSeconds = 0.16;
 
     private readonly Skin _skin;
     private readonly Rig[] _rigs = { new(), new() };
@@ -33,6 +33,8 @@ public sealed class PetWindow : Window
     private Pose? _currentPose;
     private double _poseChangedAt = double.NegativeInfinity;
     private readonly EmoteLayer _emotes = new();
+    private double _turn = 1;          // -1 … 1 : demi-tour animé (le sprite s'aplatit puis se retourne)
+    private double _lastRenderTime = double.NaN;
 
     private int _lastLeft = int.MinValue, _lastTop = int.MinValue;
     private bool _pressed, _dragging;
@@ -120,9 +122,17 @@ public sealed class PetWindow : Window
 
         bool mirror = f.Facing > 0 && _skin.ProfileFacesLeft
                       && f.Pose is Pose.Profile or Pose.ThreeQuarter or Pose.Walk;
+        // Demi-tour : au lieu de basculer d'un coup, le sprite se rétrécit à plat puis s'ouvre dans l'autre sens.
+        double frameDt = double.IsNaN(_lastRenderTime) ? 1 : Math.Clamp(f.Time - _lastRenderTime, 0, 0.1);
+        _lastRenderTime = f.Time;
+        double targetTurn = mirror ? -1 : 1;
+        double turnStep = 2 * frameDt / TurnSeconds;
+        _turn = Math.Abs(targetTurn - _turn) <= turnStep ? targetTurn : _turn + Math.Sign(targetTurn - _turn) * turnStep;
+        double turnScale = Math.Abs(_turn) < 0.08 ? 0.08 * Math.Sign(_turn == 0 ? targetTurn : _turn) : _turn;
+
         var cur = _rigs[_current];
         var prev = _rigs[1 - _current];
-        cur.Apply(f.Body, f.Head, mirror, pop, fade);
+        cur.Apply(f.Body, f.Head, f.Limbs, turnScale, pop, fade);
         prev.Root.Opacity = 1 - fade;
         if (fade >= 1) prev.Root.Visibility = Visibility.Hidden;
 
@@ -181,6 +191,10 @@ public sealed class PetWindow : Window
         private readonly Canvas _sprite = new();
         private readonly Image _body = new();
         private readonly Image _head = new();
+        private readonly Image[] _feet = { new(), new() };
+        private readonly (RotateTransform rotate, TranslateTransform move)[] _footTransforms =
+            { (new RotateTransform(), new TranslateTransform()), (new RotateTransform(), new TranslateTransform()) };
+        private ImageSource? _headOpen, _headBlink;
         private readonly ScaleTransform _scale = new();
         private readonly RotateTransform _rotate = new();
         private readonly TranslateTransform _translate = new();
@@ -192,11 +206,22 @@ public sealed class PetWindow : Window
         {
             RenderOptions.SetBitmapScalingMode(_body, BitmapScalingMode.HighQuality);
             RenderOptions.SetBitmapScalingMode(_head, BitmapScalingMode.HighQuality);
+            for (int i = 0; i < _feet.Length; i++)
+            {
+                RenderOptions.SetBitmapScalingMode(_feet[i], BitmapScalingMode.HighQuality);
+                var g = new TransformGroup();
+                g.Children.Add(_footTransforms[i].rotate);
+                g.Children.Add(_footTransforms[i].move);
+                _feet[i].RenderTransform = g;
+            }
             var headGroup = new TransformGroup();
             headGroup.Children.Add(_headRotate);
             headGroup.Children.Add(_headTranslate);
             _head.RenderTransform = headGroup;
 
+            // Les pattes passent derrière le corps (elles sortent par le dessous), la tête par-dessus tout.
+            _sprite.Children.Add(_feet[0]);
+            _sprite.Children.Add(_feet[1]);
             _sprite.Children.Add(_body);
             _sprite.Children.Add(_head);
             var group = new TransformGroup();
@@ -222,8 +247,26 @@ public sealed class PetWindow : Window
             _height = full.PixelHeight * k;
 
             _body.Source = sp.HasLayers ? sp.Body : full;
-            _head.Source = sp.HasLayers ? sp.Head : null;
-            foreach (var img in new[] { _body, _head })
+            _headOpen = sp.HasLayers ? sp.Head : null;
+            _headBlink = sp.HasLayers ? sp.Blink : null;
+            _head.Source = _headOpen;
+            var feet = sp.HasLayers ? sp.Feet ?? Array.Empty<SkinFoot>() : Array.Empty<SkinFoot>();
+            for (int i = 0; i < _feet.Length; i++)
+            {
+                if (i < feet.Count)
+                {
+                    _feet[i].Source = feet[i].Image;
+                    _footTransforms[i].rotate.CenterX = feet[i].PivotX * _width;
+                    _footTransforms[i].rotate.CenterY = feet[i].PivotY * _height;
+                    _feet[i].Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    _feet[i].Source = null;
+                    _feet[i].Visibility = Visibility.Collapsed;
+                }
+            }
+            foreach (var img in new[] { _body, _head, _feet[0], _feet[1] })
             {
                 img.Width = _width;
                 img.Height = _height;
@@ -244,11 +287,20 @@ public sealed class PetWindow : Window
             Root.Opacity = 0;
         }
 
-        public void Apply(AnimTransform body, HeadTransform head, bool mirror, double pop, double opacity)
+        public void Apply(AnimTransform body, HeadTransform head, LimbPose limbs, double turn, double pop, double opacity)
         {
             Root.Visibility = Visibility.Visible;
             Root.Opacity = opacity;
-            _scale.ScaleX = body.ScaleX * pop * (mirror ? -1 : 1);
+            var blinkSource = limbs.Blink && _headBlink is not null ? _headBlink : _headOpen;
+            if (!ReferenceEquals(_head.Source, blinkSource)) _head.Source = blinkSource;
+            var feet = new[] { limbs.Foot1, limbs.Foot2 };
+            for (int i = 0; i < _feet.Length; i++)
+            {
+                _footTransforms[i].rotate.Angle = feet[i].RotationDeg;
+                _footTransforms[i].move.X = feet[i].Dx;
+                _footTransforms[i].move.Y = feet[i].Dy;
+            }
+            _scale.ScaleX = body.ScaleX * pop * turn;
             _scale.ScaleY = body.ScaleY * pop;
             _rotate.Angle = body.RotationDeg;
             _translate.Y = body.OffsetY;

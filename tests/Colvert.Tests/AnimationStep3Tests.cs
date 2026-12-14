@@ -105,3 +105,49 @@ public class Step3StatesTests
         Assert.Equal(Pose.Laugh, PoseResolver.Resolve(PetState.Dancing, Mood.Neutral, false, 3.5));
     }
 }
+
+public class LimbAnimatorTests
+{
+    [Fact]
+    public void Walking_feet_alternate()
+    {
+        for (double t = 0; t < 2; t += 0.05)
+        {
+            var l = LimbAnimator.Compute(PetState.Walking, Pose.Profile, t, t);
+            Assert.Equal(-l.Foot1.Dx, l.Foot2.Dx, 6);
+            Assert.True(l.Foot1.Dy <= 0 && l.Foot2.Dy <= 0);
+            Assert.False(l.Foot1.Dy < -0.01 && l.Foot2.Dy < -0.01);   // jamais les deux pattes levées
+        }
+    }
+
+    [Fact]
+    public void Held_feet_dangle_and_falling_feet_paddle()
+    {
+        var held = Enumerable.Range(0, 40).Select(i => LimbAnimator.Compute(PetState.Held, Pose.Surprised, i * 0.05, 1).Foot1.RotationDeg);
+        Assert.True(held.Max() > 8 && held.Min() < -8);
+        var fall = Enumerable.Range(0, 40).Select(i => LimbAnimator.Compute(PetState.Falling, Pose.Surprised, i * 0.02, 1).Foot1.RotationDeg);
+        Assert.True(fall.Max() > 12);
+    }
+
+    [Fact]
+    public void Blinks_about_every_4_seconds_only_with_open_eyes()
+    {
+        int blinkFrames = 0, total = 0;
+        for (double t = 0; t < 41; t += 1.0 / 60, total++)
+            if (LimbAnimator.IsBlinking(PetState.Idle, Pose.Front, t)) blinkFrames++;
+        Assert.InRange(blinkFrames / (double)total, 0.025, 0.06);
+
+        Assert.False(LimbAnimator.IsBlinking(PetState.Sleeping, Pose.Sleep, 0.01));
+        Assert.False(LimbAnimator.IsBlinking(PetState.Idle, Pose.Joy, 0.01));
+        Assert.True(LimbAnimator.IsBlinking(PetState.Idle, Pose.Front, 0.01));
+    }
+
+    [Fact]
+    public void Jump_crouches_then_stretches()
+    {
+        var crouch = ProceduralAnimator.Compute(PetState.Jumping, 0, 0.11, 10);
+        Assert.True(crouch.ScaleY < 0.9 && crouch.ScaleX > 1.05);
+        var stretch = ProceduralAnimator.Compute(PetState.Jumping, 0, 0.13, 10);
+        Assert.True(stretch.ScaleY > 1.05);
+    }
+}

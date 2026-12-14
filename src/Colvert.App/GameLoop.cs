@@ -262,6 +262,7 @@ public sealed partial class GameLoop
         else
         {
             if (_body.Grounded && !_body.Held) _body.Vx = output.DesiredVx;
+            LaunchPendingJump();
             var physics = _brain.State == PetState.Jumping ? _jumpPhysics : _petPhysics;
             var step = PhysicsEngine.Step(_body, PlatformsWithCorner(scale), _world.Monitors, physics, dt);
             if (step.Landed)
@@ -284,6 +285,13 @@ public sealed partial class GameLoop
         bool mirrored = output.Facing > 0 && pose is Pose.Profile or Pose.ThreeQuarter or Pose.Walk;
         double look = _cursor.IsNear ? Math.Clamp((cx - _body.X) / (300 * scale), -1, 1) * (mirrored ? -1 : 1) : 0;
         var head = HeadAnimator.Compute(state, pose, t, _brain.StateTime, _speech.TalkLevel(), look);
+        var limbs = LimbAnimator.Compute(state, pose, t, _brain.StateTime);
+
+        // Il penche dans le sens où il vole ; tenu à la souris, il traîne derrière le mouvement.
+        if (_body.Held)
+            anim = anim with { RotationDeg = anim.RotationDeg + Math.Clamp(-_cursor.Velocity.vx / (80 * scale), -18, 18) };
+        else if (!_body.Grounded && !_glued)
+            anim = anim with { RotationDeg = anim.RotationDeg + Math.Clamp(_body.Vx / (60 * scale), -14, 14) };
 
         var emote = EmoteResolver.Resolve(state, pose);
         if (emote != _emote)
@@ -293,7 +301,7 @@ public sealed partial class GameLoop
         }
 
         _pet.Place(_body.X, _body.Y);
-        _pet.Render(new PetFrame(pose, anim, head, output.Facing, emote, t - _emoteSince, t));
+        _pet.Render(new PetFrame(pose, anim, head, limbs, output.Facing, emote, t - _emoteSince, t));
         _speech.Tick();
     }
 

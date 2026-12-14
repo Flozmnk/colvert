@@ -29,9 +29,28 @@ public static class ProceduralAnimator
                 break;
             case PetState.Held:
                 rot = 8 * Math.Sin(2 * Math.PI * 1.5 * t);
+                sy = 1.04;
+                sx = 0.98;
                 break;
             case PetState.Falling:
+                sx = 0.96;
+                sy = 1.05;
+                break;
             case PetState.Jumping:
+                if (stateTime < 0.12)
+                {
+                    // Il s'accroupit avant de sauter…
+                    double c = Math.Sin(Math.PI / 2 * stateTime / 0.12);
+                    sx = 1 + 0.12 * c;
+                    sy = 1 - 0.14 * c;
+                }
+                else if (stateTime < 0.45)
+                {
+                    // … puis s'étire en décollant.
+                    double u = (stateTime - 0.12) / 0.33;
+                    sx = 1 - 0.08 * (1 - u);
+                    sy = 1 + 0.10 * (1 - u);
+                }
                 break;
             case PetState.Glued:
                 offsetY = 3 * Math.Sin(2 * Math.PI * 1.0 * t);

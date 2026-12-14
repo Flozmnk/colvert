@@ -96,9 +96,7 @@ public sealed partial class GameLoop
         {
             double scale = ScaleAt(_body.X, _body.Y);
             _brain.Trigger(PetState.Jumping, 2);
-            _body.Vy = -450 * scale;
-            _body.Vx = 0;
-            _body.Drop();
+            _pendingJump = (0, -450 * scale);
         }
     }
 
@@ -378,11 +376,28 @@ public sealed partial class GameLoop
             _jumpPhysics.Gravity * scale, 700 * scale, 60 * scale);
         if (plan is not { } v) return false;
 
+        // Il s'accroupit d'abord (0,12 s), le saut part ensuite (voir LaunchPendingJump).
+        _pendingJump = v;
+        _body.Vx = 0;
+        _brain.Trigger(PetState.Jumping, 3);
+        return true;
+    }
+
+    private (double vx, double vy)? _pendingJump;
+
+    private void LaunchPendingJump()
+    {
+        if (_pendingJump is not { } v) return;
+        if (_brain.State != PetState.Jumping || _body.Held || _glued)
+        {
+            _pendingJump = null;
+            return;
+        }
+        if (_brain.StateTime < 0.12 || !_body.Grounded) return;
+        _pendingJump = null;
         _body.Vx = v.vx;
         _body.Vy = v.vy;
         _body.Drop();
-        _brain.Trigger(PetState.Jumping, 3);
-        return true;
     }
 
     private void TryJumpToRandomWindow()

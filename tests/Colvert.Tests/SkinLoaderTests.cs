@@ -10,7 +10,7 @@ public class SkinLoaderTests
     {
         var skin = SkinLoader.LoadEmbedded();
 
-        Assert.Equal(14, skin.Poses.Count());
+        Assert.Equal(15, skin.Poses.Count());
         foreach (var pose in Enum.GetValues<Pose>())
         {
             var sp = skin.Get(pose);
@@ -22,6 +22,10 @@ public class SkinLoaderTests
             Assert.InRange(sp.NeckY, 0.3, 0.9);
         }
         Assert.True(skin.ProfileFacesLeft);
+        Assert.NotNull(skin.Get(Pose.Front).Blink);
+        Assert.Equal(2, skin.Get(Pose.Front).Feet!.Count);
+        Assert.NotEmpty(skin.Get(Pose.Profile).Feet!);
+        Assert.Null(skin.Get(Pose.Joy).Blink);
         Assert.Equal(178, skin.ReferenceHeight);
     }
 }
