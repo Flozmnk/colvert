@@ -70,7 +70,10 @@ public sealed class SaveStore
             var bytes = File.ReadAllBytes(path);
             if (bytes.Length == 0) return false;
             data = JsonSerializer.Deserialize<SaveData>(bytes, Json);
-            return data is not null && data.Needs is not null;
+            if (data is null || data.Needs is null) return false;
+            // Migration : les champs absents d'une ancienne version gardent leur valeur par défaut.
+            data = data with { Version = SaveData.CurrentVersion, StoriesTold = data.StoriesTold ?? new() };
+            return true;
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
         {

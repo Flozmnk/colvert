@@ -113,3 +113,63 @@ public sealed class SaveStoreTests : IDisposable
         Assert.Equal("Encore", store.LoadOrCreate(Now).Nickname);
     }
 }
+
+public sealed class SaveMigrationTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "colvert-mig-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    [Fact]
+    public void Loads_v1_save()
+    {
+        Directory.CreateDirectory(_dir);
+        const string v1 = """
+        {
+          "Version": 1,
+          "Nickname": "Flo",
+          "BirthUtc": "2026-12-14T12:00:00Z",
+          "LastSeenUtc": "2026-12-14T13:00:00Z",
+          "Needs": { "Satiety": 55, "Energy": 66, "Happiness": 77, "Fun": 44 },
+          "DoNotDisturb": false
+        }
+        """;
+        var store = new SaveStore(_dir);
+        File.WriteAllText(store.SavePath, v1);
+
+        var data = store.LoadOrCreate(DateTime.UtcNow);
+        Assert.Equal("Flo", data.Nickname);
+        Assert.Equal(new NeedsDto(55, 66, 77, 44), data.Needs);
+        Assert.True(data.VoiceOn);
+        Assert.Equal(0, data.FriendshipPoints);
+        Assert.Empty(data.StoriesTold);
+        Assert.Equal(SaveData.CurrentVersion, data.Version);
+        Assert.False(store.RecoveredFromCorruption);
+    }
+
+    [Fact]
+    public void Roundtrip_v2_fields()
+    {
+        var store = new SaveStore(_dir);
+        var sulk = new DateTime(2026, 12, 14, 15, 0, 0, DateTimeKind.Utc);
+        var data = SaveData.New(DateTime.UtcNow) with
+        {
+            FriendshipPoints = 123.5,
+            Grudge = 30,
+            StoriesTold = new Dictionary<int, DateTime> { [3] = sulk },
+            VoiceOn = false,
+            SulkUntilUtc = sulk,
+        };
+        store.Save(data);
+        var back = store.LoadOrCreate(DateTime.UtcNow);
+
+        Assert.Equal(123.5, back.FriendshipPoints);
+        Assert.Equal(30, back.Grudge);
+        Assert.Equal(sulk, back.StoriesTold[3]);
+        Assert.False(back.VoiceOn);
+        Assert.Equal(sulk, back.SulkUntilUtc);
+    }
+}
