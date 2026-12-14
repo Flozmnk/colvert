@@ -16,6 +16,7 @@ public sealed partial class GameLoop
 {
     private readonly PlaySession _play = new();
     private bool _fetchPending;
+    private bool _waitingForThrow;
     private double _carrySeconds;
     private DateTime _lastBallLineUtc = DateTime.MinValue;
     private DateTime _tiredSinceUtc = DateTime.MinValue;
@@ -152,12 +153,13 @@ public sealed partial class GameLoop
         Unglue(drop: true);
         _ballKicks = 0;
         _fetchPending = false;
+        _waitingForThrow = false;
         _ball = new BallProp();
         _ball.RightClicked += RemoveBall;
         _ball.Thrown += () =>
         {
             _fetchPending = true;
-            _play.Start(DateTime.UtcNow);
+            _waitingForThrow = false;
         };
         _ball.StartInHand();
         _ball.Show();
@@ -178,7 +180,7 @@ public sealed partial class GameLoop
             double margin = 30 * Size;
             return Math.Clamp(cx, x1 + margin, Math.Max(x1 + margin, x2 - margin));
         }
-        if (_ball.Body.Held) return null;   // Flo la tient : il attend en la regardant
+        if (_ball.Body.Held || _waitingForThrow) return null;   // il attend que Flo la lance
         return _ball.Body.X;
     }
 
@@ -207,6 +209,7 @@ public sealed partial class GameLoop
             if (arrived && _body.Grounded)
             {
                 DropCarriedBall();
+                _waitingForThrow = true;
                 _play.RegisterFetch(now);
                 NeedsEngine.Play(_needs);
                 Bond(BondEvent.BallKick);
@@ -224,7 +227,7 @@ public sealed partial class GameLoop
         _ball.Tick(dt, _platforms, _world.Monitors);
 
         bool close = Math.Abs(_ball.Body.X - _body.X) <= 30 * scale && Math.Abs(_ball.Body.Y - _body.Y) <= 40 * scale;
-        if (close && !_ball.Body.Held && _body.Grounded && !_asleep && !_play.Tired)
+        if (close && !_ball.Body.Held && !_waitingForThrow && _body.Grounded && !_asleep && !_play.Tired)
         {
             if (_fetchPending && _ball.Body.Grounded)
             {

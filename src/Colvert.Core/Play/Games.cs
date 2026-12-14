@@ -41,7 +41,13 @@ public sealed class PlaySession
         JustGotTired = false;
         if (Tired)
         {
-            if (now - _tiredSince >= Rest) Tired = false;
+            if (now - _tiredSince >= Rest)
+            {
+                // Reposé : nouvelle partie.
+                Tired = false;
+                Fetches = Kicks = 0;
+                _start = now;
+            }
             return;
         }
         if (_start != DateTime.MinValue) Check(now, energy);

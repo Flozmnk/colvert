@@ -143,3 +143,20 @@ public class PlayAnimationTests
         => Assert.Equal("happy_tears", Colvert.Core.Animation.ClipChooser.Choose(Colvert.Core.Behavior.PetState.Tickled,
             Colvert.Core.Behavior.Pose.Laugh, Colvert.Core.Emotion.Mood.Neutral, 0, false)!.Name);
 }
+
+public class PlaySessionRestTests
+{
+    [Fact]
+    public void After_a_rest_a_new_game_starts_from_zero()
+    {
+        var t0 = new DateTime(2026, 12, 14, 15, 0, 0);
+        var s = new PlaySession();
+        s.Start(t0);
+        for (int i = 0; i < PlaySession.MaxFetches; i++) s.RegisterFetch(t0.AddSeconds(i));
+        Assert.True(s.Tired);
+        s.Tick(t0.AddSeconds(200), 80);
+        Assert.False(s.Tired);
+        s.RegisterFetch(t0.AddSeconds(201));
+        Assert.False(s.Tired);
+    }
+}
