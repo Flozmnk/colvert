@@ -1,0 +1,105 @@
+{
+  "name": "defaut",
+  "profileFaces": "left",
+  "referenceHeight": 178,
+  "poses": {
+    "Front": {
+      "frames": [
+        "front.png"
+      ],
+      "footY": 0.972,
+      "scale": 1.0
+    },
+    "Profile": {
+      "frames": [
+        "profile.png"
+      ],
+      "footY": 0.972,
+      "scale": 1.0
+    },
+    "Back": {
+      "frames": [
+        "back.png"
+      ],
+      "footY": 0.972,
+      "scale": 1.0
+    },
+    "ThreeQuarter": {
+      "frames": [
+        "three_quarter.png"
+      ],
+      "footY": 0.972,
+      "scale": 1.0
+    },
+    "Joy": {
+      "frames": [
+        "joy.png"
+      ],
+      "footY": 0.967,
+      "scale": 1.233
+    },
+    "Angry": {
+      "frames": [
+        "angry.png"
+      ],
+      "footY": 0.967,
+      "scale": 1.233
+    },
+    "Love": {
+      "frames": [
+        "love.png"
+      ],
+      "footY": 0.968,
+      "scale": 1.233
+    },
+    "Sad": {
+      "frames": [
+        "sad.png"
+      ],
+      "footY": 0.967,
+      "scale": 1.233
+    },
+    "Surprised": {
+      "frames": [
+        "surprised.png"
+      ],
+      "footY": 0.968,
+      "scale": 1.233
+    },
+    "Laugh": {
+      "frames": [
+        "laugh.png"
+      ],
+      "footY": 0.967,
+      "scale": 1.233
+    },
+    "Walk": {
+      "frames": [
+        "walk.png"
+      ],
+      "footY": 0.955,
+      "scale": 1.71
+    },
+    "Wave": {
+      "frames": [
+        "wave.png"
+      ],
+      "footY": 0.955,
+      "scale": 1.71
+    },
+    "Sleep": {
+      "frames": [
+        "sleep.png"
+      ],
+      "footY": 0.955,
+      "scale": 1.71
+    },
+    "Think": {
+      "frames": [
+        "think.png"
+      ],
+      "footY": 0.958,
+      "scale": 1.71
+    }
+  }
+}
