@@ -59,7 +59,7 @@ public sealed class WindowSensor
     public static IReadOnlyList<MonitorInfo> CaptureMonitors()
     {
         var raw = new List<(RectI bounds, RectI work, double scale, bool primary)>();
-        Native.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr _, ref Native.RECT __, IntPtr ___) =>
+        Native.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr hdc, ref Native.RECT rect, IntPtr data) =>
         {
             var info = new Native.MONITORINFO { cbSize = Marshal.SizeOf<Native.MONITORINFO>() };
             if (Native.GetMonitorInfo(hMon, ref info))
