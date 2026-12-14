@@ -3,10 +3,15 @@ using System.IO;
 using System.Windows.Threading;
 using Colvert.App.Props;
 using Colvert.App.Skins;
+using Colvert.App.Speech;
 using Colvert.App.Win32;
 using Colvert.Core.Animation;
+using Colvert.Core.Attention;
 using Colvert.Core.Behavior;
+using Colvert.Core.Bond;
+using Colvert.Core.Dialogue;
 using Colvert.Core.Emotion;
+using Colvert.Core.Geometry;
 using Colvert.Core.Interaction;
 using Colvert.Core.Physics;
 using Colvert.Core.Save;
@@ -15,8 +20,8 @@ using Colvert.Core.World;
 
 namespace Colvert.App;
 
-/// <summary>Le cœur de l'appli : fait vivre Colvert, image après image.</summary>
-public sealed class GameLoop
+/// <summary>Le cœur de l'appli : fait vivre Colvert, image après image. (Suite dans GameLoop.Character.cs.)</summary>
+public sealed partial class GameLoop
 {
     private const double MaxThrowSpeed = 3000;
     private const double WakeEnergy = 80, SleepEnergy = 20;
@@ -26,14 +31,25 @@ public sealed class GameLoop
     private readonly SaveStore _store;
     private SaveData _save;
     private readonly Needs _needs;
+    private readonly Friendship _friendship;
+    private readonly Grudge _grudge;
+    private readonly AttentionEngine _attention = new();
+    private readonly Dictionary<int, DateTime> _storiesTold;
     private readonly Body _body = new();
     private readonly BehaviorBrain _brain = new(new Random());
     private readonly CursorTracker _cursor = new();
     private readonly PhysicsParams _petPhysics = new();
+    private readonly PhysicsParams _jumpPhysics = new(AirDrag: 0);
+    private readonly Skin _skin;
     private readonly PetWindow _pet;
     private readonly WindowSensor _sensor;
+    private readonly VoicePlayer _voice = new();
+    private readonly SpeechDirector _speech;
+    private readonly Random _rng = new();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly List<DispatcherTimer> _timers = new();
+    private readonly bool _firstLaunch;
+    private readonly bool _longAbsence;
 
     private WorldSnapshot _world = WorldSnapshot.Empty;
     private IReadOnlyList<Platform> _platforms = Array.Empty<Platform>();
@@ -48,13 +64,23 @@ public sealed class GameLoop
     private BallProp? _ball;
     private int _ballKicks;
 
-    public GameLoop(SaveStore store, SaveData save, Skin skin)
+    public GameLoop(SaveStore store, SaveData save, Skin skin, bool firstLaunch)
     {
         _store = store;
         _save = save;
+        _skin = skin;
+        _firstLaunch = firstLaunch;
+        _longAbsence = !firstLaunch && DateTime.UtcNow - save.LastSeenUtc > TimeSpan.FromDays(1);
         _needs = save.Needs.ToNeeds();
+        _friendship = new Friendship(save.FriendshipPoints);
+        _grudge = new Grudge(save.Grudge);
+        _storiesTold = new Dictionary<int, DateTime>(save.StoriesTold ?? new());
         _pet = new PetWindow(skin);
         _sensor = new WindowSensor(() => OwnWindows);
+
+        _voice.Enabled = save.VoiceOn;
+        var picker = new DialoguePicker(DialogueBank.LoadDefault(), _rng, () => _save.Nickname);
+        _speech = new SpeechDirector(picker, _voice, BubbleAnchor);
 
         _pet.Grabbed += OnGrabbed;
         _pet.Released += OnReleased;
@@ -64,10 +90,14 @@ public sealed class GameLoop
 
     public event Action? RightClicked;
     public event Action? DoNotDisturbChanged;
+    public event Action? VoiceChanged;
 
     public bool DoNotDisturb => _save.DoNotDisturb;
+    public bool VoiceOn => _voice.Enabled;
     public Needs Needs => _needs;
+    public Friendship Friendship => _friendship;
     public SaveData Save => _save;
+    public Skin Skin => _skin;
 
     public IReadOnlyCollection<IntPtr> OwnWindows
     {
@@ -76,6 +106,8 @@ public sealed class GameLoop
             var list = new List<IntPtr> { _pet.Handle };
             if (_food is not null) list.Add(_food.Handle);
             if (_ball is not null) list.Add(_ball.Handle);
+            if (_corner is not null) list.Add(_corner.Handle);
+            list.AddRange(_speech.Windows);
             return list;
         }
     }
@@ -85,28 +117,37 @@ public sealed class GameLoop
         _pet.Show();
         Sense();
         Spawn();
+        RestoreSulk();
 
         AddTimer(TimeSpan.FromMilliseconds(33), Frame, DispatcherPriority.Render);
         AddTimer(TimeSpan.FromMilliseconds(100), Sense, DispatcherPriority.Background);
         AddTimer(TimeSpan.FromSeconds(1), SlowTick, DispatcherPriority.Background);
         AddTimer(TimeSpan.FromSeconds(60), Persist, DispatcherPriority.Background);
         SlowTick();
+        ScheduleGreeting();
     }
 
     public void Stop()
     {
         foreach (var t in _timers) t.Stop();
         _timers.Clear();
+        _speech.Stop();
         Persist();
         RemoveFood();
         RemoveBall();
+        HideCorner();
+        _voice.Dispose();
         _pet.Close();
     }
 
     private void AddTimer(TimeSpan interval, Action tick, DispatcherPriority priority)
     {
         var timer = new DispatcherTimer(priority) { Interval = interval };
-        timer.Tick += (_, _) => tick();
+        timer.Tick += (_, _) =>
+        {
+            try { tick(); }
+            catch (Exception e) when (e is not OutOfMemoryException) { ErrorLog.Write(e); }
+        };
         timer.Start();
         _timers.Add(timer);
     }
@@ -121,8 +162,16 @@ public sealed class GameLoop
 
     private MonitorInfo? Primary => _world.Monitors.Count > 0 ? _world.Monitors[0] : null;
 
+    private MonitorInfo? MonitorOfPet => PhysicsEngine.FindByX(_world.Monitors, _body.X, _body.Y) ?? Primary;
+
     private double ScaleAt(double x, double y) =>
         PhysicsEngine.FindByX(_world.Monitors, x, y)?.Scale ?? Primary?.Scale ?? 1.0;
+
+    private (double x, double y, RectI? area) BubbleAnchor()
+    {
+        double scale = ScaleAt(_body.X, _body.Y);
+        return (_body.X, _body.Y - 118 * scale, MonitorOfPet?.WorkArea);
+    }
 
     /// <summary>Colvert tombe du haut de l'écran principal.</summary>
     private void Spawn()
@@ -140,7 +189,7 @@ public sealed class GameLoop
     /// <summary>Réapparition après un plein écran ou Ne pas déranger : posé au sol.</summary>
     private void Reappear()
     {
-        var m = PhysicsEngine.FindByX(_world.Monitors, _body.X, _body.Y) ?? Primary;
+        var m = MonitorOfPet;
         if (m is null) return;
         double margin = _petPhysics.HalfWidth * m.Scale;
         _body.X = Math.Clamp(_body.X, m.WorkArea.Left + margin, m.WorkArea.Right - margin);
@@ -171,22 +220,41 @@ public sealed class GameLoop
 
         var petRect = new RectD(_body.X - 45 * scale, _body.Y - 110 * scale, _body.X + 45 * scale, _body.Y);
         var ev = _cursor.Update(cx, cy, t, petRect, scale);
-        if (!_body.Held && !_pet.IsDragging) HandleCursorEvent(ev, scale);
+        if (!_body.Held && !_pet.IsDragging && !_glued) HandleCursorEvent(ev, scale);
 
         var mood = CurrentMood();
         var (x1, x2) = SupportBounds();
-        double? target = _food is { Landed: true } ? _food.Body.X : _ball?.Body.X;
-        var input = new BrainInput(mood, _body.Grounded, _body.Held, target, _ball is not null && _food is null,
-            _body.X, x1, x2, _cursor.IsNear, cx, scale);
+        double? target = null;
+        bool targetIsBall = false, targetIsPester = false;
+        if (_food is { Landed: true }) target = _food.Body.X;
+        else if (_ball is not null) { target = _ball.Body.X; targetIsBall = true; }
+        else if (_pesterTargetX is { } px) { target = px; targetIsPester = true; }
+
+        bool onWindowTop = _body.StandingOn is > 0;
+        var input = new BrainInput(mood, _body.Grounded || _glued, _body.Held, target, targetIsBall,
+            _body.X, x1, x2, _cursor.IsNear, cx, scale,
+            OnWindowTop: onWindowTop, CanSitOnWindows: _friendship.Has(Feature.SitOnWindows), TargetIsPester: targetIsPester);
         var output = _brain.Update(input, dt);
 
-        if (_body.Grounded && !_body.Held) _body.Vx = output.DesiredVx;
-
-        var step = PhysicsEngine.Step(_body, _platforms, _world.Monitors, _petPhysics, dt);
-        if (step.Landed) _sinceLanding = 0;
+        if (_glued)
+        {
+            UpdateGlue(dt, cx, cy, scale);
+        }
+        else
+        {
+            if (_body.Grounded && !_body.Held) _body.Vx = output.DesiredVx;
+            var physics = _brain.State == PetState.Jumping ? _jumpPhysics : _petPhysics;
+            var step = PhysicsEngine.Step(_body, PlatformsWithCorner(scale), _world.Monitors, physics, dt);
+            if (step.Landed)
+            {
+                _sinceLanding = 0;
+                if (_brain.Forced == PetState.Jumping) _brain.ClearTrigger();
+            }
+        }
 
         UpdateFood(dt);
         UpdateBall(dt, scale);
+        UpdatePesterArrival(scale);
 
         var pose = PoseResolver.Resolve(_brain.State, mood, _cursor.IsNear, t);
         var anim = ProceduralAnimator.Compute(_brain.State, t, _brain.StateTime, _sinceLanding);
@@ -194,16 +262,17 @@ public sealed class GameLoop
 
         _pet.Place(_body.X, _body.Y);
         _pet.Render(pose, anim, output.Facing, t);
+        _speech.Tick();
     }
 
     private Mood CurrentMood() =>
-        MoodResolver.Resolve(_needs, new MoodFlags(_asleep, _brain.Forced == PetState.Sulking));
+        MoodResolver.Resolve(_needs, new MoodFlags(_asleep, IsSulking || _punishing));
 
     private (double x1, double x2) SupportBounds()
     {
         if (_body.StandingOn is { } owner)
         {
-            foreach (var p in _platforms)
+            foreach (var p in PlatformsWithCorner(ScaleAt(_body.X, _body.Y)))
                 if (p.OwnerId == owner && p.ContainsX(_body.X)) return (p.X1, p.X2);
         }
         var m = PhysicsEngine.FindByX(_world.Monitors, _body.X, _body.Y);
@@ -214,12 +283,18 @@ public sealed class GameLoop
     {
         switch (ev)
         {
-            case CursorEvent.Petting:
+            case CursorEvent.Petting when !_punishing:
                 _brain.Trigger(PetState.Petted, 1.5);
                 NeedsEngine.Pet(_needs);
+                Bond(BondEvent.Pet);
+                if (DateTime.UtcNow - _lastPettedLineUtc > TimeSpan.FromSeconds(30))
+                {
+                    _lastPettedLineUtc = DateTime.UtcNow;
+                    _speech.Say("petted");
+                }
                 MarkCared();
                 break;
-            case CursorEvent.Rush when !_asleep:
+            case CursorEvent.Rush when !_asleep && !_punishing:
                 _brain.Trigger(PetState.Surprised, 0.8);
                 if (_body.Grounded)
                 {
@@ -240,13 +315,28 @@ public sealed class GameLoop
         _body.Held = true;
         _body.Drop();
         _cursor.ResetHover();
-        if (_asleep) _asleep = false;
+        Unglue(drop: false);
+
+        if (_punishing) EndCorner(early: true);
+        if (_asleep)
+        {
+            _asleep = false;
+            _speech.Say("woken");
+        }
+        else if (_rng.NextDouble() < 0.3)
+        {
+            _speech.Say("grabbed");
+        }
+        if (_attention.Level >= 1) ShowCorner();
     }
 
     private void OnReleased()
     {
         if (!_body.Held) return;
         _body.Held = false;
+        if (TryPunishOnDrop()) return;
+        HideCornerUnlessPunishing();
+
         double scale = ScaleAt(_body.X, _body.Y);
         var (vx, vy) = _cursor.Velocity;
         double speed = Math.Sqrt(vx * vx + vy * vy);
@@ -261,33 +351,53 @@ public sealed class GameLoop
     {
         double t = _clock.Elapsed.TotalSeconds;
         NeedsEngine.Click(_needs);
+        Bond(BondEvent.Click);
         if (_cursor.RegisterClick(t) == CursorEvent.ClickSpam)
         {
-            _brain.Trigger(PetState.Sulking, 120);
+            StartSulk(TimeSpan.FromSeconds(120));
             NeedsEngine.ClickSpam(_needs);
+            _speech.Say("click_spam");
             return;
         }
-        if (_brain.Forced != PetState.Sulking && !_asleep) _brain.Trigger(PetState.Petted, 0.8);
+        if (_punishing || IsSulking)
+        {
+            _speech.Say(_punishing ? "corner" : "sulk");
+            return;
+        }
+        if (_asleep) return;
+        _brain.Trigger(PetState.Petted, 0.8);
+        SpeakOnClick();
     }
 
-    private void MarkCared() => _lastCareUtc = DateTime.UtcNow;
+    private void MarkCared()
+    {
+        _lastCareUtc = DateTime.UtcNow;
+        _grudge.Care();
+        _attention.Reset();
+        ClearPester();
+        Reconcile();
+    }
 
     // ---------------------------------------------------------------- chaque seconde
 
     private void SlowTick()
     {
         var idle = SystemState.IdleTime();
+        bool active = idle < ActiveWindow;
         bool cared = DateTime.UtcNow - _lastCareUtc < CareMemory;
 
         if (!_asleep && _needs.Energy < SleepEnergy) _asleep = true;
         else if (_asleep && _needs.Energy >= WakeEnergy) _asleep = false;
 
-        NeedsEngine.Tick(_needs, TimeSpan.FromSeconds(1), new NeedsContext(idle < ActiveWindow, cared, _asleep));
+        NeedsEngine.Tick(_needs, TimeSpan.FromSeconds(1), new NeedsContext(active, cared, _asleep));
+        _grudge.Decay(TimeSpan.FromSeconds(1));
 
         bool hide = VisibilityPolicy.ShouldHide(_save.DoNotDisturb, SystemState.QueryNotificationState(),
             SystemState.ForegroundCoversItsMonitor(OwnWindows));
         SetHidden(hide);
         if (!_hidden) _pet.EnsureTopmost();
+
+        CharacterTick(idle, active);
     }
 
     private void SetHidden(bool hide)
@@ -297,14 +407,27 @@ public sealed class GameLoop
         if (hide)
         {
             _body.Held = false;
+            _speech.Stop();
+            Unglue(drop: false);
+            ClearPester();
             _pet.Hide();
             RemoveFood();
             RemoveBall();
+            if (!_punishing) HideCorner();
+            else _corner?.Hide();
         }
         else
         {
             Sense();
-            Reappear();
+            if (_punishing && _corner is not null)
+            {
+                _corner.Show();
+                PlaceInCorner();
+            }
+            else
+            {
+                Reappear();
+            }
             _pet.Show();
         }
     }
@@ -318,9 +441,26 @@ public sealed class GameLoop
         DoNotDisturbChanged?.Invoke();
     }
 
+    public void ToggleVoice()
+    {
+        _voice.Enabled = !_voice.Enabled;
+        if (!_voice.Enabled) _voice.Stop();
+        _save = _save with { VoiceOn = _voice.Enabled };
+        Persist();
+        VoiceChanged?.Invoke();
+    }
+
     public void Persist()
     {
-        _save = _save with { Needs = NeedsDto.From(_needs), LastSeenUtc = DateTime.UtcNow };
+        _save = _save with
+        {
+            Needs = NeedsDto.From(_needs),
+            LastSeenUtc = DateTime.UtcNow,
+            FriendshipPoints = _friendship.Points,
+            Grudge = _grudge.Value,
+            StoriesTold = new Dictionary<int, DateTime>(_storiesTold),
+            VoiceOn = _voice.Enabled,
+        };
         try
         {
             _store.Save(_save);
@@ -335,13 +475,14 @@ public sealed class GameLoop
 
     public void Feed(FoodKind kind)
     {
-        if (_hidden || _food is not null) return;
+        if (_hidden || _food is not null || _punishing) return;
         RemoveBall();
-        var m = PhysicsEngine.FindByX(_world.Monitors, _body.X, _body.Y) ?? Primary;
+        Unglue(drop: true);
+        var m = MonitorOfPet;
         if (m is null) return;
         double scale = m.Scale;
-        double side = Random.Shared.NextDouble() < 0.5 ? -1 : 1;
-        double x = _body.X + side * (150 + Random.Shared.NextDouble() * 150) * scale;
+        double side = _rng.NextDouble() < 0.5 ? -1 : 1;
+        double x = _body.X + side * (150 + _rng.NextDouble() * 150) * scale;
         double margin = 60 * scale;
         if (x < m.WorkArea.Left + margin || x > m.WorkArea.Right - margin) x = _body.X - side * 200 * scale;
         x = Math.Clamp(x, m.WorkArea.Left + margin, m.WorkArea.Right - margin);
@@ -350,6 +491,7 @@ public sealed class GameLoop
         _food.Body.X = x;
         _food.Body.Y = m.WorkArea.Top + 40 * scale;
         _food.Show();
+        ClearPester();
     }
 
     private void UpdateFood(double dt)
@@ -368,16 +510,24 @@ public sealed class GameLoop
             var kind = _food.Kind;
             _brain.Trigger(PetState.Eating, 2);
             NeedsEngine.Feed(_needs, kind);
-            MarkCared();
+            Bond(BondEvent.Feed);
             RemoveFood();
+            _speech.Say(kind switch
+            {
+                FoodKind.Cookie => "fed_cookie",
+                FoodKind.Cake => "fed_cake",
+                _ => "fed_apple",
+            });
+            MarkCared();
         }
     }
 
     public void StartBall()
     {
-        if (_hidden) return;
+        if (_hidden || _punishing) return;
         RemoveBall();
-        var m = PhysicsEngine.FindByX(_world.Monitors, _body.X, _body.Y) ?? Primary;
+        Unglue(drop: true);
+        var m = MonitorOfPet;
         if (m is null) return;
         _ballKicks = 0;
         _ball = new BallProp();
@@ -385,6 +535,7 @@ public sealed class GameLoop
         _ball.Body.Y = m.WorkArea.Top + 40 * m.Scale;
         _ball.RightClicked += RemoveBall;
         _ball.Show();
+        _speech.Say("ball");
         MarkCared();
     }
 
@@ -397,12 +548,12 @@ public sealed class GameLoop
         if (close && !_ball.Body.Held && _body.Grounded && !_asleep)
         {
             double dir = _ball.Body.X >= _body.X ? 1 : -1;
-            _ball.Kick(dir * (400 + Random.Shared.NextDouble() * 400) * scale,
-                -(400 + Random.Shared.NextDouble() * 300) * scale);
+            _ball.Kick(dir * (400 + _rng.NextDouble() * 400) * scale, -(400 + _rng.NextDouble() * 300) * scale);
             if (_ballKicks < 5)
             {
                 _ballKicks++;
                 NeedsEngine.BallKick(_needs);
+                Bond(BondEvent.BallKick);
             }
             MarkCared();
         }

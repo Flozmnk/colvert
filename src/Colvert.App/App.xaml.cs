@@ -45,7 +45,7 @@ public partial class App : Application
             save = save with { Needs = NeedsDto.From(needs) };
         }
 
-        _loop = new GameLoop(store, save, SkinLoader.LoadEmbedded());
+        _loop = new GameLoop(store, save, SkinLoader.LoadEmbedded(), firstLaunch);
         _tray = new TrayMenu(_loop);
         _tray.QuitRequested += () => Shutdown();
         _loop.RightClicked += _tray.ShowAtCursor;

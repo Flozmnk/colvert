@@ -10,6 +10,7 @@ public sealed class TrayMenu : IDisposable
     private readonly WinForms.NotifyIcon _icon;
     private readonly WinForms.ContextMenuStrip _menu;
     private readonly WinForms.ToolStripMenuItem _dnd;
+    private readonly WinForms.ToolStripMenuItem _voice;
 
     public TrayMenu(GameLoop loop)
     {
@@ -30,9 +31,15 @@ public sealed class TrayMenu : IDisposable
             dd.ShowImageMargin = false;
             dd.BackColor = _menu.BackColor;
         }
+        _menu.Items.Add("Fiche de Colvert", null, (_, _) => _loop.ShowStats());
+        _menu.Items.Add(new WinForms.ToolStripSeparator());
         _menu.Items.Add(feed);
         _menu.Items.Add("Jouer à la balle", null, (_, _) => _loop.StartBall());
+        _menu.Items.Add("Au coin !", null, (_, _) => _loop.PunishNow());
         _menu.Items.Add(new WinForms.ToolStripSeparator());
+        _voice = new WinForms.ToolStripMenuItem("Voix de Colvert") { CheckOnClick = false };
+        _voice.Click += (_, _) => _loop.ToggleVoice();
+        _menu.Items.Add(_voice);
         _dnd = new WinForms.ToolStripMenuItem("Ne pas déranger (Ctrl+Alt+C)") { CheckOnClick = false };
         _dnd.Click += (_, _) => _loop.ToggleDoNotDisturb();
         _menu.Items.Add(_dnd);
@@ -46,6 +53,8 @@ public sealed class TrayMenu : IDisposable
             Visible = true,
         };
         _loop.DoNotDisturbChanged += Refresh;
+        _loop.VoiceChanged += Refresh;
+        _icon.MouseDoubleClick += (_, _) => _loop.ShowStats();
         Refresh();
     }
 
@@ -75,7 +84,11 @@ public sealed class TrayMenu : IDisposable
         _menu.Show(WinForms.Cursor.Position);
     }
 
-    private void Refresh() => _dnd.Checked = _loop.DoNotDisturb;
+    private void Refresh()
+    {
+        _dnd.Checked = _loop.DoNotDisturb;
+        _voice.Checked = _loop.VoiceOn;
+    }
 
     private static System.Drawing.Icon LoadIcon()
     {
@@ -88,6 +101,7 @@ public sealed class TrayMenu : IDisposable
     public void Dispose()
     {
         _loop.DoNotDisturbChanged -= Refresh;
+        _loop.VoiceChanged -= Refresh;
         _icon.Visible = false;
         _icon.Dispose();
         _menu.Dispose();

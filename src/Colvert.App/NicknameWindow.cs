@@ -24,7 +24,7 @@ public sealed class NicknameWindow : Window
         Topmost = true;
         ShowInTaskbar = false;
         SizeToContent = SizeToContent.WidthAndHeight;
-        WindowStartupLocation = WindowStartupLocation.Manual;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         _box = new TextBox
         {
@@ -102,7 +102,7 @@ public sealed class NicknameWindow : Window
         if (_submitted) return;
         _submitted = true;
         var name = _box.Text.Trim();
-        Submitted?.Invoke(string.IsNullOrEmpty(name) ? "toi" : name);
+        Submitted?.Invoke(name);
         if (IsLoaded) Close();
     }
 }
