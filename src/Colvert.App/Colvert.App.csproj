@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>colvert.ico</ApplicationIcon>
+    <AssemblyName>Colvert</AssemblyName>
+    <RootNamespace>Colvert.App</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms n'est utilisé que pour l'icône de notification ; éviter les conflits de noms implicites -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="skins\**\*.png" />
+    <Resource Include="skins\**\*.json" />
+    <Resource Include="colvert.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Colvert.Core\Colvert.Core.csproj" />
+  </ItemGroup>
+</Project>
