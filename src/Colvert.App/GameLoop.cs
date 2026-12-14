@@ -175,7 +175,7 @@ public sealed partial class GameLoop
 
     private (double x, double y, RectI? area) BubbleAnchor()
     {
-        double scale = ScaleAt(_body.X, _body.Y);
+        double scale = ScaleAt(_body.X, _body.Y) * _save.SizeFactor;
         return (_body.X, _body.Y - 118 * scale, MonitorOfPet?.WorkArea);
     }
 
@@ -221,7 +221,9 @@ public sealed partial class GameLoop
     {
         double t = _clock.Elapsed.TotalSeconds;
         double dt = Math.Clamp(t - _lastFrame, 0, 0.1);
-        if (dt < 0.004) return;   // au plus ~240 images/s
+        // 60 images/s au plus ; 30 quand il ne fait presque rien (sieste, assis, au coin), pour ménager le processeur.
+        bool calm = _brain.State is PetState.Sleeping or PetState.Sitting or PetState.Cornered && !_speech.Busy && !_body.Held;
+        if (dt < (calm ? 1.0 / 31 : 1.0 / 61)) return;
         _lastFrame = t;
         if (_hidden) return;
 
