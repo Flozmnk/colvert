@@ -10,11 +10,18 @@
 - **Fondu entre les poses** : un enchaînement doux de 0,12 s avec un petit « pop », au lieu d'un changement d'image brutal.
 - **Emotes animées**, dans l'esprit des émotions des habitants : étoiles qui scintillent, notes et cœurs qui s'envolent, « Z » qui montent, veine de colère qui bat, nuage de vapeur, goutte de sueur, spirale de déprime, « ! » qui surgit, « ? » qui oscille, fleurs qui éclosent. Elles sont toutes dessinées par l'appli (dessins originaux). Celles qui étaient figées sur ta planche ont été retirées pour ne pas faire doublon.
 
+## Ajouté ensuite (animations v2), toujours sans nouveaux dessins
+
+- **Clignement des yeux** : l'outil `tools/enrich_sprites.py` efface les yeux ouverts et dessine une paupière (vues de face, 3/4, profil, marche, salut, surpris, réfléchit, assis).
+- **Pattes séparées** : elles marchent à tour de rôle, pendouillent quand on le tient, pédalent quand il tombe, tapent en rythme quand il danse, tapent du pied quand il boude.
+- **Nouvelle pose « assis, yeux ouverts »** : ta tête de face posée sur le corps assis de « endormi ».
+- **Demi-tour animé**, **accroupissement avant un saut** puis étirement, **inclinaison** quand il vole ou qu'on le traîne.
+
 ## Ce que tu peux dessiner pour aller plus loin (facultatif)
 
 Le moteur accepte déjà plusieurs images par pose. Par ordre d'effet sur la fluidité :
 
-1. **Clignement des yeux** : la tête de face, de 3/4 et de profil avec les **yeux fermés** (3 images). Il clignera de temps en temps : c'est le détail qui rend un personnage le plus vivant. *(Il me faudra une petite modification de code, prévue.)*
+1. **Yeux fermés dessinés à la main** (face, 3/4, profil) : plus nets que la retouche automatique.
 2. **Cycle de marche de profil** : 4 à 6 images où seules les **pattes** changent (patte avant, pieds joints, patte arrière…). La tête reste identique, c'est elle que l'appli anime.
 3. **Ailes séparées** : chaque aile sur sa propre image, pour qu'il puisse les agiter (salut, joie, panique en tombant).
 4. **Bec ouvert / fermé** pour la vue de face : il « parlera » vraiment pendant son babillage.
