@@ -39,7 +39,7 @@ public class CursorTrackerTests
         var tr = new CursorTracker();
         var pet = new RectD(0, 0, 200, 200);
         int tickles = 0, pets = 0;
-        for (int i = 0; i <= 120; i++)
+        for (int i = 0; i <= 180; i++)
         {
             double t = i / 60.0;
             // ±60 px à 3 allers-retours par seconde : ≈ 1100 px/s
@@ -47,7 +47,7 @@ public class CursorTrackerTests
             if (ev == CursorEvent.Tickle) tickles++;
             if (ev == CursorEvent.Petting) pets++;
         }
-        Assert.Equal(2, tickles);
+        Assert.Equal(2, tickles);   // une chatouille au plus toutes les 1,5 s
     }
 
     [Fact]

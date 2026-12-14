@@ -15,10 +15,16 @@ Colvert tombe du haut de l'écran. Une petite icône de canard apparaît près d
 ## Ce qu'on peut faire
 
 - **L'attraper** : clique sur lui et déplace la souris, puis lâche-le. Tu peux le lancer !
-- **Le caresser** : passe lentement la souris sur lui pendant une seconde et demie.
+- **Le caresser** : passe simplement la souris sur lui, sans cliquer (trop de clics l'agacent !).
+- **Le chatouiller** : fais des allers-retours rapides avec la souris sur lui.
 - **Clic droit sur lui** (ou sur l'icône près de l'horloge) :
-  - **Nourrir** : pomme, cookie ou part de gâteau. L'aliment tombe et il va le manger.
-  - **Jouer à la balle** : il court après. Tu peux attraper la balle et la lancer. Clic droit sur la balle pour la ranger.
+  - **Nourrir** : pomme, cookie ou part de gâteau. La friandise est **dans ta main** : tiens-la au-dessus de lui,
+    il vient dessous et saute pour l'attraper. Trop haut, il râle. Clic = la lâcher, clic droit = la reprendre.
+  - **Jouer ▸ Balle (va chercher !)** : la balle est dans ta main ; lance-la (clic, ou glisser-lâcher).
+    Il va la chercher et te la rapporte. Au bout de quelques lancers il est fatigué et s'arrête ; il rejoue après une pause.
+    Clic droit sur la balle pour la ranger.
+  - **Jouer ▸ Cache-cache** : il part se cacher. On ne voit qu'un bout de lui (au bord de l'écran, ou la tête
+    qui dépasse en bas). Clique sur lui pour le trouver ! Il donne des indices.
   - **Fiche de Colvert** : ses jauges et vos cœurs d'amitié (aussi en double-cliquant sur l'icône près de l'horloge).
   - **Au coin !** : pour le punir quand il exagère (il boudera ensuite…).
   - **Voix de Colvert** : coupe ou remet son babillage.
@@ -27,6 +33,10 @@ Colvert tombe du haut de l'écran. Une petite icône de canard apparaît près d
   - **Quitter**.
 
 Il se cache tout seul pendant un jeu, une vidéo en plein écran ou une présentation.
+
+**Devant ou derrière les fenêtres** : la plupart du temps, Colvert vit *derrière* tes fenêtres (sur le bureau, ou
+juste au-dessus de la fenêtre sur laquelle il est assis). C'est lui qui décide de passer devant : quand il veut
+de l'attention, quand vous jouez, ou de temps en temps par curiosité.
 
 ## Où sont ses affaires
 
@@ -79,7 +89,18 @@ Pour repartir de zéro (voir le premier lancement) : quitte Colvert et supprime 
 Certaines choses demandent des jours d'amitié (cadeaux, danse, lettres, mode taquin) ou un long ennui (pot-de-colle).
 Pour tout essayer tout de suite : **maintiens la touche Maj (⇧) enfoncée et fais un clic droit** sur Colvert
 ou sur son icône. Un menu **Mode test** apparaît : cœurs d'amitié, paliers du pot-de-colle, histoire, cadeau,
-lettre, danse, anniversaire, sommeil.
+lettre, danse, anniversaire, sommeil, chute de haut, escalade, cache-cache.
+
+## Checklist de test — les jeux
+
+- [ ] Survol de la souris sans cliquer : il se laisse caresser (cœurs) rapidement.
+- [ ] Allers-retours rapides sur lui : il rit aux larmes (chatouilles).
+- [ ] Nourrir : la friandise suit ta souris ; tenue au-dessus de lui, il saute et l'attrape ; trop haut, il râle.
+- [ ] Balle : lance-la, il la rapporte vers ta souris ; après 5 lancers (ou un peu plus d'une minute) il dit stop et s'assoit.
+- [ ] Cache-cache : il disparaît, réapparaît caché au bord de l'écran ; clic = trouvé ; indices toutes les 20 s.
+- [ ] Lâche-le de haut (ou Mode test ▸ Chute de haut) : il s'écrase, voit des étoiles, se frotte la tête, puis repart.
+- [ ] De temps en temps (ou Mode test ▸ Grimper) : il grimpe le long d'une fenêtre, s'installe en haut et regarde la vue.
+- [ ] Ouvre une fenêtre par-dessus lui : il reste derrière. Quand il veut de l'attention, il passe devant.
 
 ## Checklist de test — étape 3 « La vie » et animations
 
