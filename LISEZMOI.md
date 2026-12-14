@@ -19,6 +19,9 @@ Colvert tombe du haut de l'écran. Une petite icône de canard apparaît près d
 - **Clic droit sur lui** (ou sur l'icône près de l'horloge) :
   - **Nourrir** : pomme, cookie ou part de gâteau. L'aliment tombe et il va le manger.
   - **Jouer à la balle** : il court après. Tu peux attraper la balle et la lancer. Clic droit sur la balle pour la ranger.
+  - **Fiche de Colvert** : ses jauges et vos cœurs d'amitié (aussi en double-cliquant sur l'icône près de l'horloge).
+  - **Au coin !** : pour le punir quand il exagère (il boudera ensuite…).
+  - **Voix de Colvert** : coupe ou remet son babillage.
   - **Ne pas déranger** : il disparaît. Raccourci : **Ctrl+Alt+C**.
   - **Quitter**.
 
@@ -48,3 +51,24 @@ Il se cache tout seul pendant un jeu, une vidéo en plein écran ou une présent
 - [ ] Une vidéo YouTube en plein écran le fait disparaître.
 - [ ] **Pendant tout ça, tu peux taper au clavier sans qu'il te vole jamais le curseur de saisie.**
 - [ ] Quitte puis relance : il se souvient de ses jauges.
+
+## Checklist de test — étape 2 « Il a du caractère »
+
+Pour repartir de zéro (voir le premier lancement) : quitte Colvert et supprime le dossier `%APPDATA%\Colvert`.
+
+- [ ] Premier lancement : il se présente dans sa bulle, en babillant, puis demande ton surnom.
+- [ ] Il utilise ton surnom ensuite.
+- [ ] La bulle crème avec l'étiquette « Colvert » suit sa tête ; le texte s'écrit au rythme de la voix.
+- [ ] Clic sur la bulle : le texte se termine ; second clic : elle se ferme.
+- [ ] **Une bulle ne te vole jamais le clavier pendant que tu tapes.**
+- [ ] Clic sur lui : une petite phrase, parfois une pensée bizarre, parfois (s'il est joyeux) une histoire en plusieurs bulles.
+- [ ] Le nourrir, le caresser, jouer : il réagit en parlant.
+- [ ] Fiche de Colvert : jauges, cœurs, « Amis depuis le… ».
+- [ ] Pot-de-colle (il faut qu'il s'ennuie : ne t'occupe pas de lui pendant un bon moment en travaillant) :
+  - [ ] palier 1 : il vient sous ta fenêtre, te fait coucou et dit une bêtise ;
+  - [ ] palier 2 (à partir de 3 cœurs) : il saute sur ta fenêtre ;
+  - [ ] palier 3 : il se colle au milieu de ta fenêtre et suit un peu ta souris.
+- [ ] Le nourrir ou jouer avec lui l'arrête net.
+- [ ] L'attraper pendant qu'il t'embête fait apparaître le coin en bas à droite ; le lâcher dedans le punit (dos tourné, « … »).
+- [ ] Après le coin, il boude ; un câlin ou un cookie et il pardonne.
+- [ ] « Voix de Colvert » dans le menu coupe le son.
