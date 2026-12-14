@@ -51,9 +51,27 @@ public sealed class TrayMenu : IDisposable
 
     public event Action? QuitRequested;
 
+    /// <summary>
+    /// Ouvre le menu à la souris. On passe par la méthode interne de NotifyIcon, qui met d'abord
+    /// l'appli au premier plan : sinon le menu ne se refermerait pas quand on clique ailleurs.
+    /// </summary>
     public void ShowAtCursor()
     {
         Refresh();
+        var show = typeof(WinForms.NotifyIcon).GetMethod("ShowContextMenu",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        if (show is not null)
+        {
+            try
+            {
+                show.Invoke(_icon, null);
+                return;
+            }
+            catch (System.Reflection.TargetInvocationException e)
+            {
+                ErrorLog.Write(e);
+            }
+        }
         _menu.Show(WinForms.Cursor.Position);
     }
 

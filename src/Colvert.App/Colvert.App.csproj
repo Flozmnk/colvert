@@ -9,6 +9,8 @@
     <AssemblyName>Colvert</AssemblyName>
     <RootNamespace>Colvert.App</RootNamespace>
     <Version>0.1.0</Version>
+    <!-- WFAC010 : avertissement WinForms sans objet, l'appli est WPF et le DPI est réglé par le manifeste -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- WinForms n'est utilisé que pour l'icône de notification ; éviter les conflits de noms implicites -->
