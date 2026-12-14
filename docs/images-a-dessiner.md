@@ -17,14 +17,38 @@
 - **Nouvelle pose « assis, yeux ouverts »** : ta tête de face posée sur le corps assis de « endormi ».
 - **Demi-tour animé**, **accroupissement avant un saut** puis étirement, **inclinaison** quand il vole ou qu'on le traîne.
 
+## Ajouté ensuite : tes planches d'animations (16 émotions × 4 directions × 6 images)
+
+`tools/import_clips.py` découpe tes 8 planches (rangées 1-4 et 5-8 = deux émotions, une rangée par direction)
+en 384 images, garde les effets dessinés (notes, Zz, larmes, poussière…) et les joue image par image :
+
+| Moment | Animation |
+|---|---|
+| Caresse | love (yeux en cœur avec lovestruck à partir de 7 cœurs) |
+| Surpris par la souris | surprise |
+| Attrapé, en chute | shock (il agite les ailes) |
+| Réveillé la nuit | angry (il tape du pied) |
+| Boude / au coin | sad de face / sad de dos |
+| Collé à ta fenêtre | cry |
+| S'endort | sleepy_sit (bâille, s'assoupit, Zz) |
+| Assis et fatigué / debout et fatigué | sleepy_sit / sleepy (bâillements) |
+| Fait coucou | joy (images du salut) |
+| Joyeux au repos | sing (il chantonne) ; laugh |
+| Réfléchit / s'ennuie | think / puzzled |
+| Danse | joy + sing, en changeant de direction |
+
+Les marches, sauts et le reste gardent le pantin animé (corps, tête, pattes).
+Encore inutilisées : `happy_tears`, `furious` (idées : réconciliation, trop de clics).
+
 ## Ce que tu peux dessiner pour aller plus loin (facultatif)
 
 Le moteur accepte déjà plusieurs images par pose. Par ordre d'effet sur la fluidité :
 
 1. **Yeux fermés dessinés à la main** (face, 3/4, profil) : plus nets que la retouche automatique.
-2. **Cycle de marche de profil** : 4 à 6 images où seules les **pattes** changent (patte avant, pieds joints, patte arrière…). La tête reste identique, c'est elle que l'appli anime.
-3. **Ailes séparées** : chaque aile sur sa propre image, pour qu'il puisse les agiter (salut, joie, panique en tombant).
-4. **Bec ouvert / fermé** pour la vue de face : il « parlera » vraiment pendant son babillage.
+2. **Une planche « marche »** (même format que tes planches d'émotions : 6 images × 4 directions), visage neutre : c'est la seule grosse animation qui manque. En attendant, le pantin marche avec les pattes découpées.
+3. **Cycle de marche de profil** : 4 à 6 images où seules les **pattes** changent (patte avant, pieds joints, patte arrière…). La tête reste identique, c'est elle que l'appli anime.
+4. **Ailes séparées** : chaque aile sur sa propre image, pour qu'il puisse les agiter (salut, joie, panique en tombant).
+5. **Bec ouvert / fermé** pour la vue de face : il « parlera » vraiment pendant son babillage.
 
 ### Règles pour que tout s'assemble
 - **PNG transparent**, sans fond, sans quadrillage, sans texte.

@@ -38,9 +38,14 @@ def find_grid(ink: np.ndarray, count: int) -> list[int]:
     de séparation traversent le moins de dessin possible."""
     n = ink.size
     smooth = np.convolve(ink, np.ones(5) / 5, mode="same")
+    drawn = np.where(ink > 2)[0]
+    first, last = (int(drawn[0]), int(drawn[-1])) if drawn.size else (0, n - 1)
     best, best_score = None, None
     for pitch in range(int(0.8 * n / count), n // count + 1):
         for offset in range(0, n - pitch * count + 1):
+            # La grille doit contenir tout le dessin (sinon on coupe la première ou la dernière rangée).
+            if offset > first or offset + pitch * count < min(n - 1, last):
+                continue
             lines = [offset + k * pitch for k in range(count + 1)]
             score = sum(smooth[min(n - 1, x)] for x in lines)
             if best_score is None or score < best_score - 1e-9:
@@ -68,8 +73,25 @@ def remove_background(cell: np.ndarray) -> np.ndarray:
     # Retire le liseré de 1 px ajouté par la fermeture, puis les poussières.
     solid = cv2.erode(solid.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0
     solid = drop_specks(solid, 12)
+    solid = drop_neighbour_bits(solid)
     alpha = Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
     return np.asarray(alpha)
+
+
+def drop_neighbour_bits(mask: np.ndarray) -> np.ndarray:
+    """Retire les morceaux d'un voisin coupés par la grille : petits et collés au bord de la case."""
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    if n <= 2:
+        return mask
+    biggest = int(stats[1:, cv2.CC_STAT_AREA].max())
+    h, w = mask.shape
+    keep = mask.copy()
+    for i in range(1, n):
+        x, y, cw, ch, area = stats[i]
+        touches = x == 0 or y == 0 or x + cw >= w or y + ch >= h
+        if touches and area < 0.15 * biggest:
+            keep[labels == i] = False
+    return keep
 
 
 def drop_specks(mask: np.ndarray, min_size: int) -> np.ndarray:

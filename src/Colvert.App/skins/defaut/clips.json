@@ -107,7 +107,7 @@
    }
   },
   "sleepy": {
-   "scale": 1.47,
+   "scale": 1.397,
    "directions": {
     "front": {
      "frames": [
@@ -118,7 +118,7 @@
       "clips/sleepy_front_4.png",
       "clips/sleepy_front_5.png"
      ],
-     "footY": 0.824,
+     "footY": 0.953,
      "facesLeft": false
     },
     "three_quarter": {
@@ -130,7 +130,7 @@
       "clips/sleepy_three_quarter_4.png",
       "clips/sleepy_three_quarter_5.png"
      ],
-     "footY": 0.962,
+     "footY": 1.0,
      "facesLeft": true
     },
     "profile": {
@@ -154,13 +154,13 @@
       "clips/sleepy_back_4.png",
       "clips/sleepy_back_5.png"
      ],
-     "footY": 0.721,
+     "footY": 0.741,
      "facesLeft": false
     }
    }
   },
   "sleepy_sit": {
-   "scale": 1.47,
+   "scale": 1.397,
    "directions": {
     "front": {
      "frames": [
@@ -183,7 +183,7 @@
       "clips/sleepy_sit_three_quarter_4.png",
       "clips/sleepy_sit_three_quarter_5.png"
      ],
-     "footY": 0.971,
+     "footY": 1.0,
      "facesLeft": true
     },
     "profile": {
@@ -195,7 +195,7 @@
       "clips/sleepy_sit_profile_4.png",
       "clips/sleepy_sit_profile_5.png"
      ],
-     "footY": 0.941,
+     "footY": 0.954,
      "facesLeft": false
     },
     "back": {
