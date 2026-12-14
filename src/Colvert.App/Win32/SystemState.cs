@@ -42,6 +42,16 @@ public static class SystemState
         return r.Covers(new RectI(m.Left, m.Top, m.Right, m.Bottom));
     }
 
+    /// <summary>La fenêtre au premier plan (hors bureau, barre des tâches et fenêtres de Colvert), ou null.</summary>
+    public static (long Id, RectI Bounds)? ForegroundWindow(IReadOnlyCollection<IntPtr> ownWindows)
+    {
+        var fg = Native.GetForegroundWindow();
+        if (fg == IntPtr.Zero || ownWindows.Contains(fg) || Native.IsIconic(fg)) return null;
+        if (ShellClasses.Contains(Native.ClassName(fg))) return null;
+        if (!WindowSensor.TryGetBounds(fg, out var r)) return null;
+        return (fg.ToInt64(), r);
+    }
+
     public static TimeSpan IdleTime()
     {
         var info = new Native.LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<Native.LASTINPUTINFO>() };
