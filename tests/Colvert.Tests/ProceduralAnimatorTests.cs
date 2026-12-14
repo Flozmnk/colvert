@@ -10,7 +10,7 @@ public class ProceduralAnimatorTests
     {
         double minY = 0, maxY = double.MinValue, maxRot = 0;
         int bounces = 0;
-        double prev = 0;
+        bool airborne = false;
         for (int i = 1; i <= 1000; i++)
         {
             double t = i / 1000.0;
@@ -18,8 +18,8 @@ public class ProceduralAnimatorTests
             minY = Math.Min(minY, a.OffsetY);
             maxY = Math.Max(maxY, a.OffsetY);
             maxRot = Math.Max(maxRot, Math.Abs(a.RotationDeg));
-            if (prev < -0.5 && a.OffsetY > -0.05) bounces++; // retour au sol
-            prev = a.OffsetY;
+            if (a.OffsetY < -0.5) airborne = true;
+            else if (airborne && a.OffsetY > -0.05) { bounces++; airborne = false; } // retour au sol
         }
         Assert.Equal(-4, minY, 2);
         Assert.True(maxY <= 0);
