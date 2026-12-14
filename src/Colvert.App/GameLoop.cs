@@ -107,6 +107,7 @@ public sealed partial class GameLoop
             if (_food is not null) list.Add(_food.Handle);
             if (_ball is not null) list.Add(_ball.Handle);
             if (_corner is not null) list.Add(_corner.Handle);
+            if (_gift is not null) list.Add(_gift.Handle);
             list.AddRange(_speech.Windows);
             return list;
         }
@@ -114,6 +115,7 @@ public sealed partial class GameLoop
 
     public void Start()
     {
+        ApplySavedSettings();
         _pet.Show();
         Sense();
         Spawn();
@@ -138,6 +140,8 @@ public sealed partial class GameLoop
         RemoveFood();
         RemoveBall();
         HideCorner();
+        _gift?.Close();
+        _letter?.Close();
         _voice.Dispose();
         _pet.Close();
     }
@@ -230,7 +234,8 @@ public sealed partial class GameLoop
             _body.Y = cy + _grabOffset.dy;
         }
 
-        var petRect = new RectD(_body.X - 45 * scale, _body.Y - 110 * scale, _body.X + 45 * scale, _body.Y);
+        double size = scale * _save.SizeFactor;
+        var petRect = new RectD(_body.X - 45 * size, _body.Y - 110 * size, _body.X + 45 * size, _body.Y);
         var ev = _cursor.Update(cx, cy, t, petRect, scale);
         if (!_body.Held && !_pet.IsDragging && !_glued) HandleCursorEvent(ev, scale);
 
@@ -266,6 +271,7 @@ public sealed partial class GameLoop
 
         UpdateFood(dt);
         UpdateBall(dt, scale);
+        UpdateGift(dt);
         UpdatePesterArrival(scale);
 
         var state = _brain.State;
@@ -344,8 +350,7 @@ public sealed partial class GameLoop
         if (_punishing) EndCorner(early: true);
         if (_asleep)
         {
-            _asleep = false;
-            _speech.Say("woken");
+            WakeUp();
         }
         else if (_rng.NextDouble() < 0.3)
         {
@@ -388,7 +393,11 @@ public sealed partial class GameLoop
             _speech.Say(_punishing ? "corner" : "sulk");
             return;
         }
-        if (_asleep) return;
+        if (_asleep)
+        {
+            if (IsNightNow) WakeUp();
+            return;
+        }
         _brain.Trigger(PetState.Petted, 0.8);
         SpeakOnClick();
     }
@@ -410,8 +419,8 @@ public sealed partial class GameLoop
         bool active = idle < ActiveWindow;
         bool cared = DateTime.UtcNow - _lastCareUtc < CareMemory;
 
-        if (!_asleep && _needs.Energy < SleepEnergy) _asleep = true;
-        else if (_asleep && _needs.Energy >= WakeEnergy) _asleep = false;
+        _idle = idle;
+        UpdateSleep();
 
         NeedsEngine.Tick(_needs, TimeSpan.FromSeconds(1), new NeedsContext(active, cared, _asleep));
         _grudge.Decay(TimeSpan.FromSeconds(1));
@@ -422,6 +431,7 @@ public sealed partial class GameLoop
         if (!_hidden) _pet.EnsureTopmost();
 
         CharacterTick(idle, active);
+        LifeTick(idle, active);
     }
 
     private void SetHidden(bool hide)
@@ -435,6 +445,7 @@ public sealed partial class GameLoop
             Unglue(drop: false);
             ClearPester();
             _pet.Hide();
+            _gift?.Hide();
             RemoveFood();
             RemoveBall();
             if (!_punishing) HideCorner();
@@ -453,6 +464,7 @@ public sealed partial class GameLoop
                 Reappear();
             }
             _pet.Show();
+            _gift?.Show();
         }
     }
 

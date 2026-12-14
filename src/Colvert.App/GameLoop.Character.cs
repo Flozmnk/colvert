@@ -249,10 +249,14 @@ public sealed partial class GameLoop
         if (_glued)
         {
             if (_pesterWindow is null) Unglue(drop: true);
-            else if (now >= _nextPesterUtc && !_speech.Busy)
+            else
             {
-                _speech.Say("pester3");
-                _nextPesterUtc = now.AddSeconds(25);
+                if (now >= _nextPesterUtc && !_speech.Busy)
+                {
+                    _speech.Say("pester3");
+                    _nextPesterUtc = now.AddSeconds(25);
+                }
+                TryTease(now, ScaleAt(_body.X, _body.Y));
             }
             return;
         }
@@ -505,7 +509,7 @@ public sealed partial class GameLoop
             _stats.Activate();
             return;
         }
-        _stats = new StatsWindow(_skin, () => _needs, () => _friendship, _save.BirthUtc);
+        _stats = new StatsWindow(_skin, () => _needs, () => _friendship, () => _save.Collection, _save.BirthUtc);
         _stats.Closed += (_, _) => _stats = null;
         _stats.Show();
         _stats.Activate();

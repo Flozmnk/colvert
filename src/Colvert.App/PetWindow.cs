@@ -82,6 +82,9 @@ public sealed class PetWindow : Window
     /// <summary>Multiplicateur de taille choisi dans les réglages (petit, moyen, grand).</summary>
     public double SizeFactor { get; set; } = 1.0;
 
+    /// <summary>Force le rechargement de la pose (après un changement de taille).</summary>
+    public void ResetPose() => _currentPose = null;
+
     /// <summary>Place la fenêtre pour que les pieds de Colvert soient au point (feetX, feetY), en pixels physiques.</summary>
     public void Place(double feetX, double feetY)
     {

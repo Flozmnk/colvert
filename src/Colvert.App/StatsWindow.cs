@@ -8,6 +8,7 @@ using Colvert.App.Skins;
 using Colvert.App.Speech;
 using Colvert.Core.Behavior;
 using Colvert.Core.Bond;
+using Colvert.Core.Life;
 using Colvert.Core.Vitals;
 
 namespace Colvert.App;
@@ -27,10 +28,16 @@ public sealed class StatsWindow : Window
     private readonly (Border fill, TextBlock value, Func<Needs, double> read)[] _bars;
     private readonly TextBlock[] _hearts = new TextBlock[Friendship.MaxLevel];
     private readonly TextBlock _progress;
+    private readonly Func<IReadOnlyDictionary<string, int>> _collection;
+    private readonly WrapPanel _treasures = new() { Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock _treasuresTitle;
+    private int _treasuresShown = -1;
     private readonly DispatcherTimer _timer;
 
-    public StatsWindow(Skin skin, Func<Needs> needs, Func<Friendship> friendship, DateTime birthUtc)
+    public StatsWindow(Skin skin, Func<Needs> needs, Func<Friendship> friendship,
+        Func<IReadOnlyDictionary<string, int>> collection, DateTime birthUtc)
     {
+        _collection = collection;
         _needs = needs;
         _friendship = friendship;
         _birthUtc = birthUtc;
@@ -96,6 +103,9 @@ public sealed class StatsWindow : Window
         var friendshipTitle = Text("Amitié", 13, BubbleStyle.Text, FontWeights.SemiBold);
         friendshipTitle.Margin = new Thickness(0, 22, 0, 0);
 
+        _treasuresTitle = Text("Trésors", 13, BubbleStyle.Text, FontWeights.SemiBold);
+        _treasuresTitle.Margin = new Thickness(0, 22, 0, 0);
+
         var since = Text($"Amis depuis le {birthUtc.ToLocalTime().ToString("d MMMM yyyy", French)}", 12, BubbleStyle.TextSoft);
         since.Margin = new Thickness(0, 18, 0, 0);
 
@@ -105,6 +115,8 @@ public sealed class StatsWindow : Window
         body.Children.Add(friendshipTitle);
         body.Children.Add(heartsRow);
         body.Children.Add(_progress);
+        body.Children.Add(_treasuresTitle);
+        body.Children.Add(_treasures);
         body.Children.Add(since);
 
         var card = new Border
@@ -192,7 +204,40 @@ public sealed class StatsWindow : Window
             ? "Amis pour la vie, héhéhé."
             : $"Prochain cœur : {Math.Round(f.ProgressToNext * 100)} %";
 
+        RefreshTreasures();
+
         int days = Math.Max(1, (int)Math.Floor((DateTime.UtcNow - _birthUtc).TotalDays) + 1);
         _subtitle.Text = $"Paresseux · {days} jour{(days > 1 ? "s" : "")} avec toi";
+    }
+
+    private void RefreshTreasures()
+    {
+        var owned = _collection();
+        int total = owned.Values.Sum();
+        if (total == _treasuresShown) return;
+        _treasuresShown = total;
+        _treasures.Children.Clear();
+        _treasuresTitle.Text = $"Trésors ({owned.Count}/{Gifts.Catalog.Count})";
+        if (owned.Count == 0)
+        {
+            _treasures.Children.Add(Text("Pas encore de cadeau… (il en offre à partir de 4 cœurs)", 12, BubbleStyle.TextSoft));
+            return;
+        }
+        foreach (var item in Gifts.Catalog.Where(g => owned.ContainsKey(g.Id)))
+        {
+            int n = owned[item.Id];
+            var pill = new Border
+            {
+                Background = BubbleStyle.Cream,
+                BorderBrush = BubbleStyle.CreamBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(8, 3, 8, 3),
+                Margin = new Thickness(0, 0, 6, 6),
+                ToolTip = item.Note,
+                Child = Text(n > 1 ? $"{item.Name} ×{n}" : item.Name, 12, BubbleStyle.Text),
+            };
+            _treasures.Children.Add(pill);
+        }
     }
 }

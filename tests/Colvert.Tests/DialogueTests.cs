@@ -21,7 +21,7 @@ public class DialogueTests
         foreach (var c in Required) Assert.NotEmpty(Bank.Entries(c));
         Assert.Equal(16, Bank.Stories.Count);
         Assert.All(Bank.Stories, s => Assert.True(s.Lines.Count >= 3));
-        Assert.Equal(3, Bank.Letters.Count);
+        Assert.Equal(8, Bank.Letters.Count);
         Assert.Equal(5, Bank.Entries("intro").Count);
     }
 

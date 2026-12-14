@@ -340,6 +340,31 @@ Ses proches (tous inventés) :
 > Conclusion : la vie, c'est bien, surtout avec toi et des gâteaux.
 > Ton canard, Colvert
 
+> Cher {surnom},
+> Aujourd'hui, le pigeon est passé devant mon trottoir. Je l'ai ignoré très fort.
+> Il a fait pareil. C'était un grand moment d'ignorance mutuelle.
+> Ton canard, Colvert
+
+> Cher {surnom},
+> Mamie Colette m'a écrit. Elle tricote un pull pour l'été. En laine.
+> Je n'ai pas osé lui dire. Toi non plus, tu ne diras rien, hein ?
+> Colvert, héhéhé
+
+> Cher {surnom},
+> Tonton Gaston a pris l'avion ! Enfin, il a regardé un avion passer.
+> Il dit que c'est pareil. Je ne suis pas sûr.
+> Ton ami, Colvert
+
+> Cher {surnom},
+> J'ai rangé ton bureau. Enfin, j'ai regardé tes icônes longtemps.
+> Elles avaient l'air bien rangées. Bravo à nous deux.
+> Colvert
+
+> Cher {surnom},
+> Je voulais juste te dire merci. Pour les cookies. Et le reste.
+> Mais surtout les cookies.
+> Ton canard préféré (le seul), Colvert
+
 ---
 
 ## 11. Le premier lancement

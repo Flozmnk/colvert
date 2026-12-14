@@ -52,6 +52,26 @@ public static class SystemState
         return (fg.ToInt64(), r);
     }
 
+    public static string? ForegroundTitle()
+    {
+        var fg = Native.GetForegroundWindow();
+        if (fg == IntPtr.Zero) return null;
+        var sb = new System.Text.StringBuilder(512);
+        Native.GetWindowText(fg, sb, sb.Capacity);
+        return sb.ToString();
+    }
+
+    /// <summary>Pousse doucement une fenêtre de <paramref name="dx"/> pixels (mode taquin). Faux si impossible.</summary>
+    public static bool NudgeWindow(long id, int dx)
+    {
+        var h = new IntPtr(id);
+        if (Native.IsZoomed(h) || !Native.GetWindowRect(h, out var r)) return false;
+        return Native.SetWindowPos(h, IntPtr.Zero, r.Left + dx, r.Top, 0, 0,
+            Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+    }
+
+    public static bool IsMaximized(long id) => Native.IsZoomed(new IntPtr(id));
+
     public static TimeSpan IdleTime()
     {
         var info = new Native.LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<Native.LASTINPUTINFO>() };

@@ -15,7 +15,7 @@ public sealed class SpeechDirector
 
     private readonly DialoguePicker _picker;
     private readonly VoicePlayer _voice;
-    private readonly VoiceParams _voiceParams = new();
+    private VoiceParams _voiceParams = new();
     private readonly Func<(double x, double y, RectI? area)> _anchor;
     private readonly Queue<string> _queue = new();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -34,6 +34,12 @@ public sealed class SpeechDirector
     }
 
     public DialoguePicker Picker => _picker;
+
+    public double Volume
+    {
+        get => _voiceParams.Volume;
+        set => _voiceParams = _voiceParams with { Volume = Math.Clamp(value, 0, 1) };
+    }
     public bool Busy => _bubble is not null || _queue.Count > 0;
     public IReadOnlyCollection<IntPtr> Windows => _bubble is null ? Array.Empty<IntPtr>() : new[] { _bubble.Handle };
 

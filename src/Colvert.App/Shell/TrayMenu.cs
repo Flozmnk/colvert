@@ -43,6 +43,7 @@ public sealed class TrayMenu : IDisposable
         _dnd = new WinForms.ToolStripMenuItem("Ne pas déranger (Ctrl+Alt+C)") { CheckOnClick = false };
         _dnd.Click += (_, _) => _loop.ToggleDoNotDisturb();
         _menu.Items.Add(_dnd);
+        _menu.Items.Add("Réglages…", null, (_, _) => _loop.ShowSettings());
         _menu.Items.Add("Quitter", null, (_, _) => QuitRequested?.Invoke());
 
         _icon = new WinForms.NotifyIcon
