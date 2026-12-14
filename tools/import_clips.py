@@ -33,6 +33,35 @@ COLS, ROWS = 6, 8
 REFERENCE_HEIGHT = 169    # hauteur du canard de face sur la première planche (front.png), référence de taille
 
 
+def find_bands(ink: np.ndarray, count: int) -> list[int] | None:
+    """Si le dessin forme exactement `count` bandes séparées par du blanc, bornes au milieu des espaces."""
+    filled = ink > 2
+    runs, start = [], None
+    for i, v in enumerate(filled):
+        if v and start is None:
+            start = i
+        if not v and start is not None:
+            runs.append([start, i])
+            start = None
+    if start is not None:
+        runs.append([start, len(filled)])
+    # Fusionne les bandes séparées par un tout petit espace (effets dessinés, notes…).
+    merged = []
+    for r in runs:
+        if merged and r[0] - merged[-1][1] < 10:
+            merged[-1][1] = r[1]
+        else:
+            merged.append(r)
+    merged = [r for r in merged if r[1] - r[0] >= 20]
+    if len(merged) != count:
+        return None
+    bounds = [max(0, merged[0][0] - 4)]
+    for a, b in zip(merged, merged[1:]):
+        bounds.append((a[1] + b[0]) // 2)
+    bounds.append(min(len(filled), merged[-1][1] + 4))
+    return bounds
+
+
 def find_grid(ink: np.ndarray, count: int) -> list[int]:
     """Bornes de `count` cases le long d'un axe : on cherche le pas et le décalage dont les lignes
     de séparation traversent le moins de dessin possible."""
@@ -54,13 +83,19 @@ def find_grid(ink: np.ndarray, count: int) -> list[int]:
 
 
 def remove_background(cell: np.ndarray) -> np.ndarray:
-    """Alpha de la silhouette : tout ce qui n'est pas du fond blanc, contours refermés, trous bouchés
-    (le ventre et le pull blancs restent opaques même si le contour est pâle par endroits)."""
+    """Alpha de la silhouette.
+
+    1. Silhouette pleine : tout ce qui n'est pas du fond, contours refermés, trous bouchés (le ventre
+       et le pull blancs restent opaques même si leur contour est pâle).
+    2. Les « trous » bouchés qui sont en fait du fond pris au piège (entre l'aile, la tête et le corps,
+       entre les pattes) redeviennent transparents : ils sont d'un blanc pur et uniforme, alors que le
+       ventre est ombré et légèrement crème.
+    3. Le liseré clair laissé autour des contours (fond mêlé au dessin) est retiré.
+    """
     rgb = cell.astype(np.int32)
     mn, mx = rgb.min(axis=2), rgb.max(axis=2)
     ink = ((mn < 228) | (mx - mn > 28)).astype(np.uint8) * 255
     closed = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    # Bouche les trous : on remplit le fond depuis les bords ; ce qui n'est pas atteint est intérieur.
     h, w = closed.shape
     flood = closed.copy()
     mask = np.zeros((h + 2, w + 2), np.uint8)
@@ -70,7 +105,26 @@ def remove_background(cell: np.ndarray) -> np.ndarray:
         if flood[y, x] == 0:
             cv2.floodFill(flood, mask, (x, y), 128)
     solid = flood != 128
-    # Retire le liseré de 1 px ajouté par la fermeture, puis les poussières.
+
+    # 2. Fond pris au piège : zones intérieures de blanc pur (≥ 247, sans teinte).
+    pure = (mn >= 242) & (mx - mn <= 10)
+    holes = (solid & (ink == 0)).astype(np.uint8)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(holes, connectivity=4)
+    for i in range(1, n):
+        area = stats[i, cv2.CC_STAT_AREA]
+        if area < 6:
+            continue
+        region = labels == i
+        if pure[region].mean() >= 0.75:
+            grown = cv2.dilate(region.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+            solid[grown & (mn >= 238) & (mx - mn <= 12)] = False
+
+    # 3. Liseré : on épluche, depuis l'extérieur, les pixels très clairs collés au fond (2 passes).
+    light = (mn >= 222) & (mx - mn <= 22)
+    for _ in range(2):
+        outside = cv2.dilate((~solid).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        solid[outside & light & solid] = False
+
     solid = cv2.erode(solid.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0
     solid = drop_specks(solid, 12)
     solid = drop_neighbour_bits(solid)
@@ -158,6 +212,29 @@ def faces_left(rgba: np.ndarray) -> bool:
     return float(bx.mean()) < float(xs.mean())
 
 
+def duck_center_x(rgba: np.ndarray) -> float:
+    m = (rgba[..., 3] > 128).astype(np.uint8)
+    n, labels, stats, centroids = cv2.connectedComponentsWithStats(m, connectivity=8)
+    if n <= 1:
+        return rgba.shape[1] / 2
+    biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    return float(stats[biggest, cv2.CC_STAT_LEFT] + stats[biggest, cv2.CC_STAT_WIDTH] / 2)
+
+
+def align_row(frames: list[np.ndarray]) -> list[np.ndarray]:
+    """Met les 6 images d'une rangée sur un même canevas, le canard centré (les cases n'ont pas toutes la même largeur)."""
+    centers = [duck_center_x(f) for f in frames]
+    half = int(np.ceil(max(max(c, f.shape[1] - c) for c, f in zip(centers, frames)))) + 2
+    height = max(f.shape[0] for f in frames)
+    out = []
+    for c, f in zip(centers, frames):
+        canvas = np.zeros((height, 2 * half, 4), np.uint8)
+        x0 = int(round(half - c))
+        canvas[height - f.shape[0]:, x0:x0 + f.shape[1]] = f
+        out.append(canvas)
+    return out
+
+
 def ground_y(frames: list[np.ndarray]) -> int:
     """Ligne du sol de la rangée : médiane du bas des pattes jaunes."""
     bottoms = []
@@ -184,8 +261,9 @@ def main(skin_dir: str, sheets: list[str]) -> None:
         sheet = np.asarray(Image.open(sheet_path).convert("RGB"))
         mn = sheet.astype(np.int32).min(axis=2)
         ink = mn < 215
-        xs = find_grid(ink.sum(axis=0).astype(float), COLS)
-        ys = find_grid(ink.sum(axis=1).astype(float), ROWS)
+        col_ink, row_ink = ink.sum(axis=0).astype(float), ink.sum(axis=1).astype(float)
+        xs = find_bands(col_ink, COLS) or find_grid(col_ink, COLS)
+        ys = find_bands(row_ink, ROWS) or find_grid(row_ink, ROWS)
         cells = [[None] * COLS for _ in range(ROWS)]
         for r in range(ROWS):
             for c in range(COLS):
@@ -198,7 +276,7 @@ def main(skin_dir: str, sheets: list[str]) -> None:
         for half, name in enumerate(names):
             directions = {}
             for d, direction in enumerate(DIRECTIONS):
-                frames = cells[half * 4 + d]
+                frames = align_row(cells[half * 4 + d])
                 ground = ground_y(frames)
                 union = np.zeros(frames[0].shape[:2], bool)
                 for f in frames:

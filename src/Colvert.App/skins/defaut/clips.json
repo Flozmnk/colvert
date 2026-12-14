@@ -89,7 +89,7 @@
       "clips/sing_profile_4.png",
       "clips/sing_profile_5.png"
      ],
-     "footY": 0.976,
+     "footY": 0.968,
      "facesLeft": false
     },
     "back": {
@@ -101,7 +101,7 @@
       "clips/sing_back_4.png",
       "clips/sing_back_5.png"
      ],
-     "footY": 0.969,
+     "footY": 0.955,
      "facesLeft": false
     }
    }
@@ -118,7 +118,7 @@
       "clips/sleepy_front_4.png",
       "clips/sleepy_front_5.png"
      ],
-     "footY": 0.953,
+     "footY": 0.957,
      "facesLeft": false
     },
     "three_quarter": {
@@ -130,7 +130,7 @@
       "clips/sleepy_three_quarter_4.png",
       "clips/sleepy_three_quarter_5.png"
      ],
-     "footY": 1.0,
+     "footY": 0.963,
      "facesLeft": true
     },
     "profile": {
@@ -142,7 +142,7 @@
       "clips/sleepy_profile_4.png",
       "clips/sleepy_profile_5.png"
      ],
-     "footY": 1.0,
+     "footY": 0.955,
      "facesLeft": false
     },
     "back": {
@@ -154,7 +154,7 @@
       "clips/sleepy_back_4.png",
       "clips/sleepy_back_5.png"
      ],
-     "footY": 0.741,
+     "footY": 0.962,
      "facesLeft": false
     }
    }
@@ -171,7 +171,7 @@
       "clips/sleepy_sit_front_4.png",
       "clips/sleepy_sit_front_5.png"
      ],
-     "footY": 1.0,
+     "footY": 0.908,
      "facesLeft": false
     },
     "three_quarter": {
@@ -183,7 +183,7 @@
       "clips/sleepy_sit_three_quarter_4.png",
       "clips/sleepy_sit_three_quarter_5.png"
      ],
-     "footY": 1.0,
+     "footY": 0.915,
      "facesLeft": true
     },
     "profile": {
@@ -195,7 +195,7 @@
       "clips/sleepy_sit_profile_4.png",
       "clips/sleepy_sit_profile_5.png"
      ],
-     "footY": 0.954,
+     "footY": 0.932,
      "facesLeft": false
     },
     "back": {
@@ -289,7 +289,7 @@
       "clips/puzzled_three_quarter_4.png",
       "clips/puzzled_three_quarter_5.png"
      ],
-     "footY": 0.969,
+     "footY": 0.961,
      "facesLeft": true
     },
     "profile": {
@@ -301,7 +301,7 @@
       "clips/puzzled_profile_4.png",
       "clips/puzzled_profile_5.png"
      ],
-     "footY": 0.966,
+     "footY": 0.958,
      "facesLeft": false
     },
     "back": {
@@ -313,7 +313,7 @@
       "clips/puzzled_back_4.png",
       "clips/puzzled_back_5.png"
      ],
-     "footY": 0.969,
+     "footY": 0.962,
      "facesLeft": false
     }
    }
@@ -407,7 +407,7 @@
       "clips/happy_tears_profile_4.png",
       "clips/happy_tears_profile_5.png"
      ],
-     "footY": 0.978,
+     "footY": 0.964,
      "facesLeft": false
     },
     "back": {
@@ -419,7 +419,7 @@
       "clips/happy_tears_back_4.png",
       "clips/happy_tears_back_5.png"
      ],
-     "footY": 0.97,
+     "footY": 0.963,
      "facesLeft": false
     }
    }
@@ -619,7 +619,7 @@
       "clips/furious_profile_4.png",
       "clips/furious_profile_5.png"
      ],
-     "footY": 0.962,
+     "footY": 0.955,
      "facesLeft": true
     },
     "back": {
@@ -631,7 +631,7 @@
       "clips/furious_back_4.png",
       "clips/furious_back_5.png"
      ],
-     "footY": 0.97,
+     "footY": 0.963,
      "facesLeft": false
     }
    }
@@ -648,7 +648,7 @@
       "clips/sad_front_4.png",
       "clips/sad_front_5.png"
      ],
-     "footY": 0.953,
+     "footY": 0.952,
      "facesLeft": false
     },
     "three_quarter": {
@@ -725,7 +725,7 @@
       "clips/cry_profile_4.png",
       "clips/cry_profile_5.png"
      ],
-     "footY": 0.968,
+     "footY": 0.952,
      "facesLeft": false
     },
     "back": {
@@ -819,7 +819,7 @@
       "clips/lovestruck_three_quarter_4.png",
       "clips/lovestruck_three_quarter_5.png"
      ],
-     "footY": 0.961,
+     "footY": 0.954,
      "facesLeft": true
     },
     "profile": {
@@ -843,7 +843,7 @@
       "clips/lovestruck_back_4.png",
       "clips/lovestruck_back_5.png"
      ],
-     "footY": 0.969,
+     "footY": 0.961,
      "facesLeft": false
     }
    }
