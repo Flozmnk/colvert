@@ -37,6 +37,9 @@ public sealed class SpeechDirector
     public bool Busy => _bubble is not null || _queue.Count > 0;
     public IReadOnlyCollection<IntPtr> Windows => _bubble is null ? Array.Empty<IntPtr>() : new[] { _bubble.Handle };
 
+    /// <summary>0 à 1 : Colvert est en train de prononcer une syllabe.</summary>
+    public double TalkLevel() => _bubble?.TalkLevel(_clock.Elapsed.TotalSeconds) ?? 0;
+
     public void Say(string category, Action? onDone = null) => SayLines(_picker.Pick(category), onDone);
 
     /// <summary>Remplace ce qu'il disait par ces bulles (une histoire, par exemple).</summary>

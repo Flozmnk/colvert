@@ -190,6 +190,20 @@ public sealed class BubbleWindow : Window
         if (IsComplete && now - _completedAt >= _linger) IsFinished = true;
     }
 
+    /// <summary>Ouverture de la « bouche » (0 à 1) pendant la syllabe en cours, pour faire hocher la tête.</summary>
+    public double TalkLevel(double now)
+    {
+        if (_startedAt is not { } start || IsComplete || _forcedComplete) return 0;
+        double elapsed = now - start;
+        foreach (var s in _plan)
+        {
+            if (elapsed < s.Start) break;
+            if (elapsed < s.Start + s.Duration)
+                return s.Silent || s.Duration <= 0 ? 0 : Math.Sin(Math.PI * (elapsed - s.Start) / s.Duration);
+        }
+        return 0;
+    }
+
     /// <summary>Place la pointe de la queue au point (x, y) en pixels physiques, sans sortir de la zone donnée.</summary>
     public void PlaceTipAt(double x, double y, RectI? area)
     {

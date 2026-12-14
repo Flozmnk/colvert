@@ -17,6 +17,9 @@ public class SkinLoaderTests
             Assert.NotEmpty(sp.Frames);
             Assert.InRange(sp.FootY, 0.5, 1.0);
             Assert.True(sp.Frames[0].PixelHeight > 50);
+            Assert.True(sp.HasLayers);
+            Assert.Equal(sp.Frames[0].PixelWidth, sp.Head!.PixelWidth);
+            Assert.InRange(sp.NeckY, 0.3, 0.9);
         }
         Assert.True(skin.ProfileFacesLeft);
         Assert.Equal(178, skin.ReferenceHeight);

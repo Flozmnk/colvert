@@ -6,7 +6,13 @@ using Colvert.Core.Behavior;
 
 namespace Colvert.App.Skins;
 
-public sealed record SkinPose(IReadOnlyList<BitmapSource> Frames, double FootY, double Scale);
+/// <param name="Body">Calque corps (même taille que l'image entière), ou null si la pose n'est pas découpée.</param>
+/// <param name="Head">Calque tête, animé séparément autour du cou (PivotX, NeckY en fractions de l'image).</param>
+public sealed record SkinPose(IReadOnlyList<BitmapSource> Frames, double FootY, double Scale,
+    BitmapSource? Body = null, BitmapSource? Head = null, double NeckY = 0.57, double PivotX = 0.5)
+{
+    public bool HasLayers => Body is not null && Head is not null;
+}
 
 /// <summary>Un look de Colvert : une image (ou plusieurs) par pose, décrites par skin.json.</summary>
 public sealed class Skin
@@ -60,7 +66,11 @@ public static class SkinLoader
                 .ToList();
             double footY = prop.Value.TryGetProperty("footY", out var fy) ? fy.GetDouble() : 1.0;
             double scale = prop.Value.TryGetProperty("scale", out var sc) ? sc.GetDouble() : 1.0;
-            poses[pose] = new SkinPose(frames, footY, scale);
+            BitmapSource? body = prop.Value.TryGetProperty("body", out var bd) ? LoadBitmap($"skins/{name}/{bd.GetString()}") : null;
+            BitmapSource? head = prop.Value.TryGetProperty("head", out var hd) ? LoadBitmap($"skins/{name}/{hd.GetString()}") : null;
+            double neckY = prop.Value.TryGetProperty("neckY", out var ny) ? ny.GetDouble() : 0.57;
+            double pivotX = prop.Value.TryGetProperty("pivotX", out var px) ? px.GetDouble() : 0.5;
+            poses[pose] = new SkinPose(frames, footY, scale, body, head, neckY, pivotX);
         }
         if (!poses.ContainsKey(Pose.Front)) throw new InvalidDataException("le skin doit contenir la pose Front");
         return new Skin(name, facesLeft, reference, poses);

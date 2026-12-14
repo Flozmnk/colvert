@@ -119,7 +119,8 @@ public sealed partial class GameLoop
         Spawn();
         RestoreSulk();
 
-        AddTimer(TimeSpan.FromMilliseconds(33), Frame, DispatcherPriority.Render);
+        // Image par image, au rythme de l'écran (60 Hz ou plus) pour des mouvements fluides.
+        System.Windows.Media.CompositionTarget.Rendering += OnRendering;
         AddTimer(TimeSpan.FromMilliseconds(100), Sense, DispatcherPriority.Background);
         AddTimer(TimeSpan.FromSeconds(1), SlowTick, DispatcherPriority.Background);
         AddTimer(TimeSpan.FromSeconds(60), Persist, DispatcherPriority.Background);
@@ -129,6 +130,7 @@ public sealed partial class GameLoop
 
     public void Stop()
     {
+        System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
         foreach (var t in _timers) t.Stop();
         _timers.Clear();
         _speech.Stop();
@@ -202,10 +204,20 @@ public sealed partial class GameLoop
 
     // ---------------------------------------------------------------- image par image
 
+    private EmoteKind _emote;
+    private double _emoteSince;
+
+    private void OnRendering(object? sender, EventArgs e)
+    {
+        try { Frame(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { ErrorLog.Write(ex); }
+    }
+
     private void Frame()
     {
         double t = _clock.Elapsed.TotalSeconds;
         double dt = Math.Clamp(t - _lastFrame, 0, 0.1);
+        if (dt < 0.004) return;   // au plus ~240 images/s
         _lastFrame = t;
         if (_hidden) return;
 
@@ -256,12 +268,24 @@ public sealed partial class GameLoop
         UpdateBall(dt, scale);
         UpdatePesterArrival(scale);
 
-        var pose = PoseResolver.Resolve(_brain.State, mood, _cursor.IsNear, t);
-        var anim = ProceduralAnimator.Compute(_brain.State, t, _brain.StateTime, _sinceLanding);
+        var state = _brain.State;
+        var pose = PoseResolver.Resolve(state, mood, _cursor.IsNear, t);
+        var anim = ProceduralAnimator.Compute(state, t, _brain.StateTime, _sinceLanding);
         _sinceLanding += dt;
 
+        bool mirrored = output.Facing > 0 && pose is Pose.Profile or Pose.ThreeQuarter or Pose.Walk;
+        double look = _cursor.IsNear ? Math.Clamp((cx - _body.X) / (300 * scale), -1, 1) * (mirrored ? -1 : 1) : 0;
+        var head = HeadAnimator.Compute(state, pose, t, _brain.StateTime, _speech.TalkLevel(), look);
+
+        var emote = EmoteResolver.Resolve(state, pose);
+        if (emote != _emote)
+        {
+            _emote = emote;
+            _emoteSince = t;
+        }
+
         _pet.Place(_body.X, _body.Y);
-        _pet.Render(pose, anim, output.Facing, t);
+        _pet.Render(new PetFrame(pose, anim, head, output.Facing, emote, t - _emoteSince, t));
         _speech.Tick();
     }
 
