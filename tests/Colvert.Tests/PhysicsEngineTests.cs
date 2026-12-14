@@ -33,7 +33,7 @@ public class PhysicsEngineTests
         Assert.Equal(200, b.Y);
         Assert.Equal(0, b.Vy);
         Assert.True(b.Grounded);
-        Assert.Equal(7, b.StandingOn);
+        Assert.Equal<long?>(7, b.StandingOn);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class PhysicsEngineTests
         var b = new Body { X = 500, Y = 190, Vy = 2000 };
         PhysicsEngine.Step(b, new[] { Top(1, 260, 0, 1000, 0), Top(2, 220, 0, 1000, 0) }, Mons, Pet, 0.05);
 
-        Assert.Equal(2, b.StandingOn);
+        Assert.Equal<long?>(2, b.StandingOn);
     }
 
     [Fact]
