@@ -74,4 +74,14 @@ public class FriendshipTests
         Assert.Equal(0.5, new Friendship(25).ProgressToNext, 6);
         Assert.Equal(1, new Friendship(5000).ProgressToNext, 6);
     }
+
+    [Fact]
+    public void SetPoints_for_test_mode()
+    {
+        var f = new Friendship();
+        f.SetPoints(730);
+        Assert.Equal(7, f.Level);
+        f.SetPoints(-5);
+        Assert.Equal(0, f.Points);
+    }
 }

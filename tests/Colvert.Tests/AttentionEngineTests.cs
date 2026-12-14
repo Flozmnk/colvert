@@ -80,4 +80,16 @@ public class AttentionEngineTests
         a.Reset();
         Assert.Equal(0, a.Level);
     }
+
+    [Fact]
+    public void ForceLevel_jumps_to_level()
+    {
+        var a = new AttentionEngine();
+        a.ForceLevel(3);
+        Assert.Equal(3, a.Level);
+        a.ForceLevel(1);
+        Assert.Equal(1, a.Level);
+        a.ForceLevel(0);
+        Assert.Equal(0, a.Level);
+    }
 }

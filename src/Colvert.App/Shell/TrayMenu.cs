@@ -11,6 +11,7 @@ public sealed class TrayMenu : IDisposable
     private readonly WinForms.ContextMenuStrip _menu;
     private readonly WinForms.ToolStripMenuItem _dnd;
     private readonly WinForms.ToolStripMenuItem _voice;
+    private readonly WinForms.ToolStripMenuItem _test;
 
     public TrayMenu(GameLoop loop)
     {
@@ -44,6 +45,10 @@ public sealed class TrayMenu : IDisposable
         _dnd.Click += (_, _) => _loop.ToggleDoNotDisturb();
         _menu.Items.Add(_dnd);
         _menu.Items.Add("Réglages…", null, (_, _) => _loop.ShowSettings());
+        _test = BuildTestMenu();
+        _menu.Items.Add(_test);
+        // Le mode test n'apparaît que si on ouvre le menu en tenant la touche Maj.
+        _menu.Opening += (_, _) => _test.Visible = (WinForms.Control.ModifierKeys & WinForms.Keys.Shift) != 0;
         _menu.Items.Add("Quitter", null, (_, _) => QuitRequested?.Invoke());
 
         _icon = new WinForms.NotifyIcon
@@ -60,6 +65,32 @@ public sealed class TrayMenu : IDisposable
     }
 
     public event Action? QuitRequested;
+
+    private WinForms.ToolStripMenuItem BuildTestMenu()
+    {
+        var test = new WinForms.ToolStripMenuItem("Mode test") { Visible = false };
+        void Add(string text, Action action) => test.DropDownItems.Add(text, null, (_, _) => action());
+        Add("Lui donner 3 cœurs (sauts)", () => _loop.TestSetHearts(3));
+        Add("Lui donner 7 cœurs (tout débloqué)", () => _loop.TestSetHearts(7));
+        Add("Lui donner 10 cœurs", () => _loop.TestSetHearts(10));
+        test.DropDownItems.Add(new WinForms.ToolStripSeparator());
+        Add("Pot-de-colle : palier 1", () => _loop.TestPester(1));
+        Add("Pot-de-colle : palier 2", () => _loop.TestPester(2));
+        Add("Pot-de-colle : palier 3 (collé à la vitre)", () => _loop.TestPester(3));
+        test.DropDownItems.Add(new WinForms.ToolStripSeparator());
+        Add("Raconter une histoire", _loop.TestStory);
+        Add("Cadeau maintenant", _loop.TestGift);
+        Add("Lettre maintenant", _loop.TestLetter);
+        Add("Danser", _loop.TestDance);
+        Add("Fêter ton anniversaire", _loop.TestBirthday);
+        Add("Endormir / réveiller", _loop.TestSleep);
+        if (test.DropDown is WinForms.ToolStripDropDownMenu dd)
+        {
+            dd.ShowImageMargin = false;
+            dd.BackColor = _menu.BackColor;
+        }
+        return test;
+    }
 
     /// <summary>
     /// Ouvre le menu à la souris. On passe par la méthode interne de NotifyIcon, qui met d'abord

@@ -46,6 +46,9 @@ public sealed class Friendship
 
     public bool Has(Feature f) => Level >= (int)f;
 
+    /// <summary>Mode test : fixe directement les points d'amitié.</summary>
+    public void SetPoints(double points) => Points = Math.Max(0, points);
+
     /// <summary>Applique un événement et renvoie la variation réelle des points.</summary>
     public double Apply(BondEvent e, DateTime now)
     {

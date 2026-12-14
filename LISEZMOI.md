@@ -74,6 +74,13 @@ Pour repartir de zéro (voir le premier lancement) : quitte Colvert et supprime 
 - [ ] Après le coin, il boude ; un câlin ou un cookie et il pardonne.
 - [ ] « Voix de Colvert » dans le menu coupe le son.
 
+## Mode test
+
+Certaines choses demandent des jours d'amitié (cadeaux, danse, lettres, mode taquin) ou un long ennui (pot-de-colle).
+Pour tout essayer tout de suite : **maintiens la touche Maj (⇧) enfoncée et fais un clic droit** sur Colvert
+ou sur son icône. Un menu **Mode test** apparaît : cœurs d'amitié, paliers du pot-de-colle, histoire, cadeau,
+lettre, danse, anniversaire, sommeil.
+
 ## Checklist de test — étape 3 « La vie » et animations
 
 - [ ] Il bouge de façon nettement plus fluide ; sa tête bouge un peu toute seule (elle suit ta souris, hoche quand il parle).

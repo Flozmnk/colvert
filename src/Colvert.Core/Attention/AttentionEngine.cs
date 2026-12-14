@@ -36,4 +36,8 @@ public sealed class AttentionEngine
     }
 
     public void Reset() => Pressure = 0;
+
+    /// <summary>Mode test : saute directement à un palier (0 à 3).</summary>
+    public void ForceLevel(int level) =>
+        Pressure = level <= 0 ? 0 : LevelSeconds[Math.Min(level, LevelSeconds.Length) - 1];
 }
