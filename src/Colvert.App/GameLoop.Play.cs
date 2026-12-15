@@ -339,6 +339,7 @@ public sealed partial class GameLoop
                 _body.Y = _hideSpot.Y;
                 _brain.Face(_hideSpot.Facing);
                 _brain.Trigger(PetState.Hiding, 3600);
+                _pet.Shrink = HideAndSeek.Shrink;
                 _pet.Show();
                 _hidePhase = HidePhase.Hidden;
                 _hidePhaseSinceUtc = now;
@@ -374,7 +375,8 @@ public sealed partial class GameLoop
             double outside = s.Edge == HideEdge.Left ? s.X - 60 * size : s.X + 60 * size;
             if (!_world.Monitors.Any(o => o != m && o.Bounds.Contains(outside, s.Y - 50 * size))) return s;
         }
-        return new HideSpot((m.WorkArea.Left + m.WorkArea.Right) / 2.0, m.WorkArea.Bottom + 62 * size, 1, HideEdge.Bottom);
+        return new HideSpot((m.WorkArea.Left + m.WorkArea.Right) / 2.0,
+            m.WorkArea.Bottom + (1 - HideAndSeek.Visible) * 100 * size * HideAndSeek.Shrink, 1, HideEdge.Bottom);
     }
 
     /// <summary>Clic sur lui pendant qu'il se cache : trouvé !</summary>
@@ -397,6 +399,7 @@ public sealed partial class GameLoop
         if (_hidePhase == HidePhase.None) return;
         var phase = _hidePhase;
         _hidePhase = HidePhase.None;
+        _pet.Shrink = 1;
         if (_brain.Forced is PetState.Hiding) _brain.ClearTrigger();
         if (phase is HidePhase.Vanished or HidePhase.Hidden)
         {

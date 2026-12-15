@@ -70,7 +70,7 @@ public class GamesTests
         for (int i = 0; i < 30; i++)
         {
             var s = HideAndSeek.PickSpot(m, rng, 1);
-            bool edge = s.X < 30 || s.X > 1890 || s.Y > 1080;
+            bool edge = s.X < 30 || s.X > 1890 || s.Y > 1040 + 20;
             Assert.True(edge, $"{s}");
             Assert.True(s.Facing == 1 || s.Facing == -1);
         }
@@ -158,5 +158,27 @@ public class PlaySessionRestTests
         Assert.False(s.Tired);
         s.RegisterFetch(t0.AddSeconds(201));
         Assert.False(s.Tired);
+    }
+}
+
+public class HideSpotVisibilityTests
+{
+    [Fact]
+    public void A_bit_of_him_always_shows()
+    {
+        var m = new MonitorInfo(0, new RectI(0, 0, 1920, 1080), new RectI(0, 0, 1920, 1040), 1);
+        var rng = new Random(5);
+        double s = HideAndSeek.Shrink;
+        for (int i = 0; i < 40; i++)
+        {
+            var spot = HideAndSeek.PickSpot(m, rng, 1);
+            double visible = spot.Edge switch
+            {
+                HideEdge.Left => (spot.X + 40 * s) / (80 * s),
+                HideEdge.Right => (1920 - (spot.X - 40 * s)) / (80 * s),
+                _ => (1040 - (spot.Y - 100 * s)) / (100 * s),
+            };
+            Assert.InRange(visible, 0.35, 0.5);
+        }
     }
 }

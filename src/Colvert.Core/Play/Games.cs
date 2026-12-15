@@ -103,17 +103,28 @@ public static class HideAndSeek
     public static readonly TimeSpan GiveUp = TimeSpan.FromSeconds(90);
     public static readonly TimeSpan HintEvery = TimeSpan.FromSeconds(20);
 
-    public static HideSpot PickSpot(MonitorInfo m, Random rng, double scale)
+    /// <summary>Pendant le cache-cache il se fait tout petit…</summary>
+    public const double Shrink = 0.55;
+    /// <summary>… et ne laisse dépasser que ce bout de lui (fraction de sa hauteur ou de sa largeur).</summary>
+    public const double Visible = 0.42;
+    private const double DuckHeight = 100, DuckHalfWidth = 40;
+
+    /// <param name="size">Sa taille normale (échelle de l'écran × réglage de taille).</param>
+    public static HideSpot PickSpot(MonitorInfo m, Random rng, double size)
     {
+        double s = size * Shrink;
         var b = m.Bounds;
         var w = m.WorkArea;
         double r = rng.NextDouble();
-        if (r < 0.33)
-            return new HideSpot(b.Left + 8 * scale, w.Bottom - 1, 1, HideEdge.Left);
-        if (r < 0.66)
-            return new HideSpot(b.Right - 8 * scale, w.Bottom - 1, -1, HideEdge.Right);
+        // Sur un bord : le centre est placé pour que seule une partie de lui soit à l'écran.
+        double edgeShift = (2 * Visible - 1) * DuckHalfWidth * s;
+        if (r < 0.3)
+            return new HideSpot(b.Left + edgeShift, w.Bottom - 1, 1, HideEdge.Left);
+        if (r < 0.6)
+            return new HideSpot(b.Right - edgeShift, w.Bottom - 1, -1, HideEdge.Right);
+        // En bas : les pieds sous le bord de la barre des tâches, le haut de la tête dépasse.
         double x = w.Left + (w.Right - w.Left) * (0.15 + 0.7 * rng.NextDouble());
-        return new HideSpot(x, b.Bottom + 62 * scale, 1, HideEdge.Bottom);
+        return new HideSpot(x, w.Bottom + (1 - Visible) * DuckHeight * s, rng.Next(2) == 0 ? -1 : 1, HideEdge.Bottom);
     }
 }
 

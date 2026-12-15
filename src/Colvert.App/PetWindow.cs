@@ -89,6 +89,9 @@ public sealed class PetWindow : Window
     /// <summary>Multiplicateur de taille choisi dans les réglages (petit, moyen, grand).</summary>
     public double SizeFactor { get; set; } = 1.0;
 
+    /// <summary>Rétrécissement temporaire (cache-cache : il se fait tout petit).</summary>
+    public double Shrink { get; set; } = 1.0;
+
     /// <summary>Force le rechargement de la pose (après un changement de taille).</summary>
     public void ResetPose() => _currentKey = null;
 
@@ -142,7 +145,7 @@ public sealed class PetWindow : Window
         var cur = _rigs[_current];
         var prev = _rigs[1 - _current];
         cur.Apply(f.Body, f.Clip is null ? f.Head : HeadTransform.Identity, f.Clip is null ? f.Limbs : default,
-            turnScale, pop, fade);
+            turnScale, pop * Shrink, fade);
         prev.Root.Opacity = 1 - fade;
         if (fade >= 1) prev.Root.Visibility = Visibility.Hidden;
 
